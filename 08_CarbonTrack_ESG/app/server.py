@@ -7,13 +7,25 @@ from app import db, engine
 
 STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
 
+
+def _csv_safe(v):
+    if isinstance(v, (int, float)):
+        return v
+    s = "" if v is None else str(v)
+    return "'" + s if s.startswith(("=", "+", "-", "@", "\t", "\r")) else s
+
 def make_handler(db_path: str):
     class H(BaseHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.send_header("Referrer-Policy", "same-origin")
+            super().end_headers()
         def log_message(self, *a): return
         def _json(self, code, data):
             b = json.dumps(data).encode("utf-8")
             self.send_response(code); self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(b))); self.send_header("X-Content-Type-Options", "nosniff"); self.end_headers(); self.wfile.write(b)
+            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
         def _body(self):
             n = int(self.headers.get("Content-Length", "0")); return json.loads(self.rfile.read(n).decode()) if n else {}
         def do_GET(self):
@@ -27,7 +39,7 @@ def make_handler(db_path: str):
             if p == "/api/export/csv":
                 buf = io.StringIO(); w = csv.writer(buf)
                 w.writerow(["id","facility","period","scope","label","quantity","unit","tco2e"])
-                for e in db.list_entries(db_path): w.writerow([e["id"],e["facility"],e["period"],e["scope"],e["label"],e["quantity"],e["unit"],e["tco2e"]])
+                for e in db.list_entries(db_path): w.writerow([e["id"],_csv_safe(e["facility"]),_csv_safe(e["period"]),e["scope"],_csv_safe(e["label"]),e["quantity"],e["unit"],e["tco2e"]])
                 d = buf.getvalue().encode("utf-8")
                 self.send_response(200); self.send_header("Content-Type", "text/csv"); self.send_header("Content-Disposition", 'attachment; filename="carbontrack_esg.csv"')
                 self.send_header("Content-Length", str(len(d))); self.end_headers(); return self.wfile.write(d)

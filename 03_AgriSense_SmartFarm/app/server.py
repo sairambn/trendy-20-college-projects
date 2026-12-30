@@ -56,6 +56,13 @@ MAX_BODY_BYTES = 1 * 1024 * 1024  # 1 MB guard
 PLOT_ID_RE = re.compile(r"^/api/plots/(\d+)$")
 
 
+def _csv_safe(value: Any) -> Any:
+    if isinstance(value, (int, float)):
+        return value
+    s = "" if value is None else str(value)
+    return "'" + s if s.startswith(("=", "+", "-", "@", "\t", "\r")) else s
+
+
 def _safe_static_path(rel_path: str) -> Path | None:
     cleaned = rel_path.lstrip("/").split("?")[0].split("#")[0]
     if not cleaned:
@@ -199,11 +206,11 @@ class AgriSenseHandler(BaseHTTPRequestHandler):
                 ])
                 for p in plots:
                     writer.writerow([
-                        p["id"], p["plot_name"], p["farmer_name"], p["region"], p["soil_type"],
+                        p["id"], _csv_safe(p["plot_name"]), _csv_safe(p["farmer_name"]), _csv_safe(p["region"]), _csv_safe(p["soil_type"]),
                         p["area_acres"], p["N"], p["P"], p["K"], p["temperature"],
-                        p["humidity"], p["ph"], p["rainfall"], p["recommended_crop"],
+                        p["humidity"], p["ph"], p["rainfall"], _csv_safe(p["recommended_crop"]),
                         p["confidence_pct"], p["expected_yield_t_ha"], p["est_net_profit_ha"],
-                        p["notes"], p["updated_at"],
+                        _csv_safe(p["notes"]), _csv_safe(p["updated_at"]),
                     ])
                 csv_bytes = buf.getvalue().encode("utf-8-sig")
                 self._send_bytes(

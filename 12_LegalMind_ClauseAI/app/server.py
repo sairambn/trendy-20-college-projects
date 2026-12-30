@@ -7,6 +7,11 @@ from app import db, engine
 STATIC_DIR=os.path.join(os.path.dirname(os.path.dirname(__file__)),"static")
 def make_handler(db_path):
     class H(BaseHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.send_header("Referrer-Policy", "same-origin")
+            super().end_headers()
         def log_message(self,*a): return
         def _json(self,c,d):
             b=json.dumps(d).encode(); self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)

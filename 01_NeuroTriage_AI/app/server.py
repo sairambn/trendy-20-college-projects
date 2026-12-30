@@ -321,11 +321,12 @@ def make_handler(db_path: Path = DEFAULT_DB_PATH, static_dir: Path = STATIC_DIR)
 def create_server(
     host: str = "127.0.0.1",
     port: int = 8101,
-    db_path: Path = DEFAULT_DB_PATH,
+    db_path: Path | str = DEFAULT_DB_PATH,
     seed: bool = True,
 ) -> ThreadingHTTPServer:
-    init_db(db_path=db_path, seed=seed)
-    handler = make_handler(db_path=db_path, static_dir=STATIC_DIR)
+    resolved_db = Path(db_path)
+    init_db(db_path=resolved_db, seed=seed)
+    handler = make_handler(db_path=resolved_db, static_dir=STATIC_DIR)
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
     return server

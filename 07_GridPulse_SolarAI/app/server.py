@@ -15,8 +15,20 @@ from app import db, engine
 STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
 
 
+
+def _csv_safe(v):
+    if isinstance(v, (int, float)):
+        return v
+    s = "" if v is None else str(v)
+    return "'" + s if s.startswith(("=", "+", "-", "@", "\t", "\r")) else s
+
 def make_handler(db_path: str):
     class Handler(BaseHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
+            self.send_header("Referrer-Policy", "same-origin")
+            super().end_headers()
         def log_message(self, fmt: str, *args) -> None:
             return
 
@@ -25,7 +37,6 @@ def make_handler(db_path: str):
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(b)))
-            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(b)
 
@@ -53,7 +64,7 @@ def make_handler(db_path: str):
                 w = csv.writer(buf)
                 w.writerow(["id", "site_name", "city", "array_kw", "battery_kwh", "net_capex_inr", "year1_savings_inr", "payback_years", "irr_pct", "co2_saved_tons_25y"])
                 for q in db.list_quotes(db_path):
-                    w.writerow([q["id"], q["site_name"], q["city"], q["array_kw"], q["battery_kwh"], q["net_capex_inr"], q["year1_savings_inr"], q["payback_years"], q["irr_pct"], q["co2_saved_tons_25y"]])
+                    w.writerow([q["id"], _csv_safe(q["site_name"]), _csv_safe(q["city"]), q["array_kw"], q["battery_kwh"], q["net_capex_inr"], q["year1_savings_inr"], q["payback_years"], q["irr_pct"], q["co2_saved_tons_25y"]])
                 data = buf.getvalue().encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/csv; charset=utf-8")
