@@ -32,7 +32,9 @@ def make_handler(db_path):
             if p == "/api/stops":
                 try:
                     n = int(self.headers.get("Content-Length","0"))
-                    return self._json(201, db.add_stop(json.loads(self.rfile.read(n).decode()), db_path))
+                    try: payload = json.loads(self.rfile.read(n).decode()) if n else {}
+                    except Exception: return self._json(400, {"error": "Invalid JSON body"})
+                    return self._json(201, db.add_stop(payload, db_path))
                 except ValueError as e: return self._json(400, {"error":str(e)})
             return self._json(404, {"error":"Not found"})
         def do_DELETE(self):

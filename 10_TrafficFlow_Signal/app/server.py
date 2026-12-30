@@ -29,7 +29,8 @@ def make_handler(db_path):
         def do_POST(self):
             p = urlparse(self.path).path
             n = int(self.headers.get("Content-Length","0"))
-            body = json.loads(self.rfile.read(n).decode()) if n else {}
+            try: body = json.loads(self.rfile.read(n).decode()) if n else {}
+            except Exception: return self._json(400, {"error": "Invalid JSON body"})
             if p == "/api/optimize":
                 return self._json(200, engine.compute_webster_timing(body.get("flows", {}), emergency_lane=body.get("emergency_lane") or None))
             if p == "/api/snapshots":

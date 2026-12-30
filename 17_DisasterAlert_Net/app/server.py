@@ -23,7 +23,9 @@ class H(BaseHTTPRequestHandler):
         if not fp.startswith(os.path.normpath(STATIC_DIR)) or not os.path.isfile(fp): return self._json(404,{"error":"Not found"})
         d=open(fp,"rb").read(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(fp)[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
     def do_POST(self):
-        p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0")); b=json.loads(self.rfile.read(n).decode()) if n else {}
+        p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0"))
+        try: b=json.loads(self.rfile.read(n).decode()) if n else {}
+        except Exception: return self._json(400,{"error":"Invalid JSON body"})
         if p=="/api/risk": return self._json(200,engine.hazard_risk_score(float(b.get("rainfall_mm",110)),float(b.get("river_pct",75)),float(b.get("wind_kmh",85)),float(b.get("seismic_mag",3.2))))
         if p=="/api/route": return self._json(200,engine.dijkstra_safe_route(b.get("start","Z1"),b.get("goal","Z10"),b.get("avoid","flood")))
         return self._json(404,{"error":"Not found"})

@@ -226,6 +226,9 @@ class AgriSenseHandler(BaseHTTPRequestHandler):
                 return
 
             # Static files
+            if ".." in path or "%2e" in path.lower():
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Static asset not found."})
+                return
             static_file = _safe_static_path(path)
             if static_file is None:
                 # Reject traversal or missing explicit assets cleanly

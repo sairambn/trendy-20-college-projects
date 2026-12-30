@@ -24,7 +24,9 @@ def make_handler(db_path):
             if not fp.startswith(os.path.normpath(STATIC_DIR)) or not os.path.isfile(fp): return self._json(404,{"error":"Not found"})
             d=open(fp,"rb").read(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(fp)[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
         def do_POST(self):
-            p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0")); b=json.loads(self.rfile.read(n).decode()) if n else {}
+            p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0"))
+            try: b=json.loads(self.rfile.read(n).decode()) if n else {}
+            except Exception: return self._json(400,{"error":"Invalid JSON body"})
             if p=="/api/accounts": return self._json(201,db.add_account(b,db_path))
             return self._json(404,{"error":"Not found"})
     return H
