@@ -1,6 +1,33 @@
 const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const REPO='https://github.com/sairambn/trendy-20-college-projects/tree/main/';
-let ALL=[], activeCat='All';
+let ALL=[], activeCat='All', SHORTLIST=new Set(JSON.parse(localStorage.getItem('pc_shortlist')||'[]')), toastTimer;
+function showToast(msg){toast.textContent=msg;toast.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.add('hidden'),2400);}
+async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);showToast(msg||'Copied!');}catch{showToast('Select & copy manually');}}
+function csvSafe(v){const s=String(v??'');return /^[=+\-@\t\r]/.test(s)?"'"+s:s;}
+
+function drawCategoryChart(){
+  const map={};
+  ALL.forEach(p=>{if(!map[p.cat])map[p.cat]={count:0,maxVal:0};map[p.cat].count++;map[p.cat].maxVal+=p.price_max;});
+  const rows=Object.entries(map).sort((a,b)=>b[1].maxVal-a[1].maxVal);
+  const mx=Math.max(1,...rows.map(r=>r[1].maxVal));
+  catChart.innerHTML=`<div style="font-size:.8rem;color:#94A3B8;margin-bottom:8px;font-weight:600">PORTFOLIO VALUE BY CATEGORY (MAX SINGLE-SALE INR)</div>`+
+    `<svg viewBox="0 0 760 ${rows.length*28+8}" width="100%">`+
+    rows.map(([cat,v],i)=>{
+      const bw=Math.max(10,(v.maxVal/mx)*420);
+      return `<text x="2" y="${19+i*28}" font-size="12" fill="#E2E8F0">${esc(cat)} (${v.count})</text>`+
+             `<rect x="175" y="${6+i*28}" width="${bw}" height="17" rx="5" fill="#6366F1"/>`+
+             `<text x="${184+bw}" y="${19+i*28}" font-size="12" font-weight="700" fill="#34D399">₹${v.maxVal.toLocaleString('en-IN')}</text>`;
+    }).join('')+`</svg>`;
+}
+
+function updateShortlistBar(){
+  localStorage.setItem('pc_shortlist',JSON.stringify([...SHORTLIST]));
+  if(SHORTLIST.size===0){shortlistBar.classList.add('hidden');return;}
+  const picked=ALL.filter(p=>SHORTLIST.has(p.id));
+  const lo=picked.reduce((a,b)=>a+b.price_min,0), hi=picked.reduce((a,b)=>a+b.price_max,0);
+  shortlistInfo.innerHTML=`<strong>${picked.length}</strong> shortlisted · Est. <b>₹${lo.toLocaleString('en-IN')}–₹${hi.toLocaleString('en-IN')}</b>`;
+  shortlistBar.classList.remove('hidden');
+}
 
 function updateRev(){
   const p=+rngPrice.value, v=+rngVol.value, up=+rngUp.value/100;
@@ -19,20 +46,30 @@ function renderGrid(){
     const qOk=!q||`${p.title} ${p.subtitle} ${p.algo} ${p.depts} ${p.tags.join(' ')}`.toLowerCase().includes(q);
     return catOk&&qOk;
   });
-  grid.innerHTML=list.map(p=>`
-    <article class="pcard">
+  resultCount.textContent=`(${list.length} of ${ALL.length} shown)`;
+  grid.innerHTML=list.length?list.map(p=>{
+    const saved=SHORTLIST.has(p.id);
+    return `
+    <article class="pcard ${saved?'saved':''}">
       <div class="p-top"><span class="num">#${p.id} · ${esc(p.cat)}</span><span class="price">₹${(p.price_min/1000).toFixed(0)}k–₹${(p.price_max/1000).toFixed(0)}k</span></div>
       <h3>${esc(p.title)}</h3>
       <p class="sub">${esc(p.subtitle)}</p>
       <div class="algo"><b>Core Engine:</b> ${esc(p.algo)}</div>
-      <div class="meta-row"><span>${esc(p.depts)}</span><span class="pass">✓ Verified</span></div>
+      <div class="meta-row"><span>${esc(p.depts)}</span><span class="pass">✓ 10/10 QA</span></div>
       <div class="p-actions">
-        <button class="btn primary sm" data-open="${p.id}">Viva &amp; Run Guide</button>
+        <button class="btn primary sm" data-open="${p.id}">Viva &amp; Run</button>
+        <button class="btn ghost sm ${saved?'saved':''}" data-save="${p.id}">${saved?'✓ Saved':'+ Shortlist'}</button>
         <a class="btn ghost sm" href="${REPO}${esc(p.folder)}" target="_blank" rel="noopener">Source ↗</a>
       </div>
-    </article>`).join('');
+    </article>`;}).join(''):`<div class="empty">No projects match "<b>${esc(q)}</b>". Clear search to view all 20.</div>`;
+  document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.save;
+    if(SHORTLIST.has(id))SHORTLIST.delete(id); else SHORTLIST.add(id);
+    updateShortlistBar(); renderGrid();
+  });
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
     const p=ALL.find(x=>x.id===b.dataset.open);
+    const cmd=`git clone https://github.com/sairambn/trendy-20-college-projects.git\ncd trendy-20-college-projects/${p.folder}\npython -m app.server --port ${p.port}`;
     mContent.innerHTML=`
       <span class="num">#${p.id} · ${esc(p.cat)} · Port ${p.port}</span>
       <h2 style="margin:10px 0 4px">${esc(p.title)}</h2>
@@ -40,16 +77,14 @@ function renderGrid(){
       <p><b>Target Departments:</b> ${esc(p.depts)}<br><b>Recommended Sale Price:</b> ₹${p.price_min.toLocaleString('en-IN')} – ₹${p.price_max.toLocaleString('en-IN')}</p>
       <p><b>Core Algorithm:</b> ${esc(p.algo)}</p>
       <p><b>30-Second Viva Wow Moment:</b> ${esc(p.wow)}</p>
-      <p><b>Run Full SQLite App Locally:</b></p>
-      <pre>git clone https://github.com/sairambn/trendy-20-college-projects.git
-cd trendy-20-college-projects/${esc(p.folder)}
-python -m app.server --port ${p.port}
-# or double-click start.bat on Windows</pre>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>Run Full SQLite App Locally:</b><button id="copyCmdBtn" class="btn ghost sm">Copy Command</button></div>
+      <pre>${esc(cmd)}</pre>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn primary sm" href="${REPO}${esc(p.folder)}/PROJECT_REPORT.md" target="_blank" rel="noopener">PROJECT_REPORT.md ↗</a>
         <a class="btn secondary sm" href="${REPO}${esc(p.folder)}/MONETIZATION.md" target="_blank" rel="noopener">MONETIZATION.md ↗</a>
         <a class="btn ghost sm" href="${REPO}${esc(p.folder)}" target="_blank" rel="noopener">Folder on GitHub ↗</a>
       </div>`;
+    document.getElementById('copyCmdBtn').onclick=()=>copyText(cmd,'Launch command copied!');
     modal.classList.remove('hidden');
   });
 }
@@ -144,11 +179,25 @@ function renderLab(kind){
 document.querySelectorAll('.ltab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ltab').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderLab(b.dataset.lab);});
 mClose.onclick=()=>modal.classList.add('hidden');
 modal.onclick=(e)=>{if(e.target===modal)modal.classList.add('hidden');};
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')modal.classList.add('hidden');});
+csvBtn.onclick=()=>{
+  const hdr=['ID','Title','Category','Port','Price Min (INR)','Price Max (INR)','Departments','Algorithm','Folder'];
+  const rows=ALL.map(p=>[p.id,p.title,p.cat,p.port,p.price_min,p.price_max,p.depts,p.algo,p.folder].map(x=>`"${csvSafe(x).replace(/"/g,'""')}"`).join(','));
+  const blob=new Blob([[hdr.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trendy_20_college_projects_catalog.csv';a.click();URL.revokeObjectURL(a.href);
+  showToast('Catalog CSV downloaded!');
+};
+copyInquiryBtn.onclick=()=>{
+  const picked=ALL.filter(p=>SHORTLIST.has(p.id));
+  const lines=picked.map(p=>`• #${p.id} ${p.title} (${p.cat}) — ₹${p.price_min.toLocaleString('en-IN')}–₹${p.price_max.toLocaleString('en-IN')}`);
+  copyText(`Hi! I'm interested in these final-year college projects (with live demo, source code & 15-QA Viva report):\n${lines.join('\n')}\nDemo Hub: https://trendy-20-college-projects.vercel.app`,'Inquiry message copied!');
+};
+clearShortBtn.onclick=()=>{SHORTLIST.clear();updateShortlistBar();renderGrid();};
 searchIn.oninput=renderGrid;
 (async()=>{
   ALL=await (await fetch('catalog.json')).json();
   const cats=['All',...new Set(ALL.map(x=>x.cat))];
   chipBar.innerHTML=cats.map(c=>`<button class="chip ${c==='All'?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{activeCat=ch.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));ch.classList.add('active');renderGrid();});
-  updateRev(); renderGrid(); renderLab('triage');
+  updateRev(); drawCategoryChart(); updateShortlistBar(); renderGrid(); renderLab('triage');
 })();

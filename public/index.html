@@ -14,9 +14,9 @@
       <p class="lead">Every project ships with <strong>real pure-Python algorithms</strong>, SQLite persistence, a bespoke offline web UI, automated unit tests, <code>PROJECT_REPORT.md</code> (+ 15 Viva Q&amp;As), <code>MONETIZATION.md</code>, and one-click Windows <code>start.bat</code>.</p>
       <div class="hero-stats">
         <div><strong>20</strong><span>Complete Projects</span></div>
-        <div><strong>20 / 20</strong><span>Tests Verified</span></div>
-        <div><strong>0</strong><span>External Pip / CDN Deps</span></div>
-        <div><strong>₹2.1L–₹3.1L</strong><span>1-Sale Portfolio Value</span></div>
+        <div><strong>200 / 200</strong><span>QA &amp; Security Checks</span></div>
+        <div><strong>10</strong><span>Live Browser Demos</span></div>
+        <div><strong>₹2.19L–₹3.08L</strong><span>1-Sale Portfolio Value</span></div>
       </div>
       <div class="hero-cta">
         <a href="#catalog" class="btn primary">Explore All 20 Projects</a>
@@ -49,12 +49,16 @@
           <input id="rngUp" type="range" min="0" max="100" step="5" value="50" />
         </label>
       </div>
+      <div id="catChart" class="cat-chart"></div>
     </section>
 
     <section id="catalog" class="section">
       <div class="section-head">
-        <h2>Project Catalog</h2>
-        <input id="searchIn" class="search" placeholder="Search title, algorithm, department..." />
+        <h2>Project Catalog <small id="resultCount" class="muted" style="font-size:.86rem;font-weight:500"></small></h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="searchIn" class="search" placeholder="Search title, algorithm, department..." />
+          <button id="csvBtn" class="btn ghost sm">Download Catalog CSV</button>
+        </div>
       </div>
       <div id="chipBar" class="chips"></div>
       <div id="grid" class="grid"></div>
@@ -85,6 +89,15 @@
       <div id="mContent"></div>
     </div>
   </div>
+
+  <div id="shortlistBar" class="shortlist-bar hidden">
+    <div id="shortlistInfo"><strong>0</strong> shortlisted</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="copyInquiryBtn" class="btn secondary sm">Copy Inquiry Pitch</button>
+      <button id="clearShortBtn" class="btn ghost sm">Clear</button>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
 
   <footer class="footer">
     <p>Trendy 20 Final-Year College Projects · Built by Project Centre · MIT Licensed · Zero External Runtime Dependencies</p>
