@@ -1,3 +1,4 @@
-# TrafficFlow Signal — Monetization Guide
-- **Departments**: CSE, ECE, IoT, Civil/Transportation, AI&DS · **Price**: **₹10,000 – ₹15,000**
-- **Demo Wow**: Slide North flow to `950 vph` and trigger **Eastbound Emergency Corridor** while the animated cars queue and release live!
+# TrafficFlow Signal — Project Centre Monetization Guide
+- **Target Departments**: CSE, ECE, IoT, Civil/Transportation, AI&DS
+- **Recommended Price**: **₹10,000 – ₹15,000** (+₹2,500 IEEE paper, +₹1,500 PPT)
+- **Demo Wow**: Drag North flow to `950 vph` and activate **Eastbound Emergency Corridor** while watching live simulated cars queue and discharge!

@@ -1,3 +1,4 @@
-# MedChain RxGuard — Monetization Guide
-- **Departments**: CSE, AI&DS, Bioinformatics, Pharmacy/HealthTech · **Price**: **₹12,000 – ₹16,000**
-- **Demo Wow**: Prescribe `warfarin, aspirin, clarithromycin` — crimson edges light up instantly on the SVG interaction graph!
+# MedChain RxGuard — Project Centre Monetization Guide
+- **Target Departments**: CSE, AI&DS, Bioinformatics, Pharmacy/HealthTech, MCA
+- **Recommended Price**: **₹12,000 – ₹16,000** (+₹2,500 IEEE paper, +₹1,500 PPT)
+- **Demo Wow**: Enter `warfarin, aspirin, clarithromycin` — crimson conflict edges instantly light up on the SVG drug graph!

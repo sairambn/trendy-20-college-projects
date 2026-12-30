@@ -55,7 +55,53 @@ python -m app.server --port ${p.port}
 }
 
 function renderLab(kind){
-  if(kind==='phish'){
+  if(kind==='triage'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Heart Rate (bpm)<input id="tHr" type="number" value="118"/></label><label>SpO₂ (%)<input id="tSp" type="number" value="91"/></label><label>Systolic BP (mmHg)<input id="tBp" type="number" value="88"/></label><label>Resp Rate (/min)<input id="tRr" type="number" value="25"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{
+      const hr=+tHr.value, sp=+tSp.value, bp=+tBp.value, rr=+tRr.value; let s=0, f=[];
+      if(rr<=8||rr>=25){s+=3;f.push(`RR ${rr} (+3)`);}else if(rr>=21){s+=2;f.push(`RR ${rr} (+2)`);}
+      if(sp<=91){s+=3;f.push(`SpO₂ ${sp}% (+3)`);}else if(sp<=93){s+=2;f.push(`SpO₂ ${sp}% (+2)`);}else if(sp<=95){s+=1;f.push(`SpO₂ ${sp}% (+1)`);}
+      if(bp<=90||bp>=220){s+=3;f.push(`SBP ${bp} (+3)`);}else if(bp<=100){s+=2;f.push(`SBP ${bp} (+2)`);}
+      if(hr<=40||hr>=131){s+=3;f.push(`HR ${hr} (+3)`);}else if(hr>=111){s+=2;f.push(`HR ${hr} (+2)`);}else if(hr>=91||hr<=50){s+=1;f.push(`HR ${hr} (+1)`);}
+      const esi=s>=7?'ESI-1 RESUSCITATION':s>=5?'ESI-2 EMERGENT':s>=3?'ESI-3 URGENT':'ESI-4/5 STABLE';
+      lRes.innerHTML=`<b>NEWS2 Score: ${s} → ${esi}</b><br>Drivers: ${f.join(' · ')||'All vitals normal.'}`;
+    };
+    ['tHr','tSp','tBp','tRr'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='agri'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Nitrogen (N)<input id="aN" type="number" value="90"/></label><label>Phosphorus (P)<input id="aP" type="number" value="42"/></label><label>Potassium (K)<input id="aK" type="number" value="45"/></label><label>Rainfall (mm)<input id="aR" type="number" value="210"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const prof=[['Rice',90,42,42,220],['Wheat',85,40,35,75],['Maize',78,48,22,85],['Cotton',118,46,20,80],['Chickpea',40,68,80,80],['Coffee',101,29,30,158]];
+    const go=()=>{
+      const v=[+aN.value,+aP.value,+aK.value,+aR.value];
+      const ranked=prof.map(p=>({name:p[0],d:Math.hypot((v[0]-p[1])/30,(v[1]-p[2])/20,(v[2]-p[3])/25,(v[3]-p[4])/60)})).sort((a,b)=>a.d-b.d).slice(0,3);
+      lRes.innerHTML=`<b>Top Recommended Crops:</b> ` + ranked.map((r,i)=>`#${i+1} <b>${r.name}</b> (${Math.max(15,Math.round(98-r.d*22))}% fit)`).join(' · ');
+    };
+    ['aN','aP','aK','aR'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='resume'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Job Description Skills<input id="rJd" value="python, sql, docker, kubernetes, react, aws"/></label><label>Resume Skills<input id="rCv" value="python, sql, react, git, flask"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{
+      const jd=new Set(rJd.value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean));
+      const cv=new Set(rCv.value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean));
+      const matched=[...jd].filter(x=>cv.has(x)), missing=[...jd].filter(x=>!cv.has(x));
+      const pct=Math.round((matched.length/Math.max(jd.size,1))*100);
+      lRes.innerHTML=`<b>Skill Match: ${pct}%</b> · Matched: ${matched.map(esc).join(', ')||'none'}<br>Missing Gaps: <span style="color:#FDA4AF">${missing.map(esc).join(', ')||'none!'}</span>`;
+    };
+    rJd.oninput=go; rCv.oninput=go; go();
+  } else if(kind==='chain'){
+    labBody.innerHTML=`<label>Certificate Payload (edit 1 char to watch SHA-256 avalanche!)</label><input id="chIn" value="CERT-2026-1001 | Aarav K | B.Tech CSE | CGPA 9.18"/><div id="lRes" class="lab-res"></div>`;
+    const go=async()=>{
+      const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(chIn.value));
+      const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+      lRes.innerHTML=`<b>Live SHA-256 Leaf Digest:</b><br><code style="word-break:break-all">${hex}</code>`;
+    };
+    chIn.oninput=go; go();
+  } else if(kind==='solar'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Monthly Bill (kWh)<input id="sKwh" type="number" value="1200"/></label><label>Tariff (₹/kWh)<input id="sTar" type="number" step="0.5" value="8.5"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{
+      const kw=Math.max(1,Math.round((+sKwh.value/30)/(5.4*0.78)*10)/10), capex=kw*55000*0.8, yrSav=kw*5.4*0.78*365*+sTar.value, pb=(capex/Math.max(yrSav,1)).toFixed(1);
+      lRes.innerHTML=`Recommended Array: <b>${kw} kW</b> · Net CAPEX (after 20% subsidy): <b>₹${Math.round(capex).toLocaleString('en-IN')}</b> · Yr-1 Savings: <b>₹${Math.round(yrSav).toLocaleString('en-IN')}</b> · Payback: <b>${pb} yrs</b>`;
+    };
+    sKwh.oninput=go; sTar.oninput=go; go();
+  } else if(kind==='phish'){
     labBody.innerHTML=`<label>Test URL (try Cyrillic homograph, @ redirect, .xyz, IP address)</label><input id="urlIn" value="http://paypa1-secure.xyz/login@verify-account"/><div id="lRes" class="lab-res"></div>`;
     const go=()=>{
       const u=urlIn.value.trim(); let score=0, notes=[];
@@ -104,5 +150,5 @@ searchIn.oninput=renderGrid;
   const cats=['All',...new Set(ALL.map(x=>x.cat))];
   chipBar.innerHTML=cats.map(c=>`<button class="chip ${c==='All'?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{activeCat=ch.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));ch.classList.add('active');renderGrid();});
-  updateRev(); renderGrid(); renderLab('phish');
+  updateRev(); renderGrid(); renderLab('triage');
 })();

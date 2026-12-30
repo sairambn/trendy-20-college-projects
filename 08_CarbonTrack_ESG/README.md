@@ -1,7 +1,13 @@
-# CarbonTrack ESG — GHG Protocol & Net-Zero Planner
-> Final-Year College Project (ClimateTech / ESG / Sustainability) · Port `8108` · Zero pip/CDN dependencies
+# CarbonTrack ESG — GHG Protocol Scope 1–3 Accounting & Net-Zero Planner
 
-Computes **Scope 1, 2, and 3** greenhouse-gas emissions using DEFRA/EPA/CEA emission factors, ESG intensity grade, trees-equivalent offset, and interactive **2026–2040 Net-Zero Abatement Pathway**.
+> **Final-Year College Project (ClimateTech / ESG / Sustainability)** · Zero pip/CDN deps · Port `8108`
 
-## Run & Test
-`start.bat` (or `python -m app.server --port 8108`) · `python -m unittest discover -s tests -v`
+## Overview
+**CarbonTrack ESG** tracks corporate **Scope 1 (direct fuel/refrigerant)**, **Scope 2 (purchased electricity/cooling)**, and **Scope 3 (flights, commute, cloud, freight, waste)** emissions using DEFRA/EPA/CEA reference factors, computes ESG intensity scores, and models interactive **2026–2040 Net-Zero Abatement Pathways**.
+
+## Quick Start & API
+`start.bat` or `python -m app.server --port 8108` → http://127.0.0.1:8108  
+API: `GET /api/health`, `/api/factors`, `/api/dashboard`, `/api/export/csv` · `POST /api/entries`, `/api/plan` · `DELETE /api/entries/<id>`.
+
+## Testing
+`python -m unittest discover -s tests -v`
