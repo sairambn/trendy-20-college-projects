@@ -1,0 +1,40 @@
+"""HTTP server for LearnLoop SM2 (port 8113)."""
+from __future__ import annotations
+import argparse, json, mimetypes, os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from app import db, engine
+STATIC_DIR=os.path.join(os.path.dirname(os.path.dirname(__file__)),"static")
+def make_handler(db_path):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self,*a): return
+        def _json(self,c,d):
+            b=json.dumps(d).encode(); self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+        def do_GET(self):
+            p=urlparse(self.path).path
+            if p=="/api/health": return self._json(200,{"status":"ok","service":"LearnLoop SM2"})
+            if p=="/api/cards":
+                cards=db.list_cards(db_path)
+                avg_iv=sum(x["interval_days"] for x in cards)/max(len(cards),1)
+                avg_m=round(sum(x["mastery"] for x in cards)/max(len(cards),1)*100,1)
+                return self._json(200,{"cards":cards,"avg_mastery_pct":avg_m,"curve":engine.forgetting_curve(max(2.0,avg_iv*1.6))})
+            rel="index.html" if p in ("/","") else p.lstrip("/")
+            fp=os.path.normpath(os.path.join(STATIC_DIR,rel))
+            if not fp.startswith(os.path.normpath(STATIC_DIR)) or not os.path.isfile(fp): return self._json(404,{"error":"Not found"})
+            d=open(fp,"rb").read(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(fp)[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
+        def do_POST(self):
+            p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0")); b=json.loads(self.rfile.read(n).decode()) if n else {}
+            if p=="/api/cards": return self._json(201,db.add_card(b.get("topic","CS"),b.get("front",""),b.get("back",""),db_path))
+            if p=="/api/review":
+                try: return self._json(200,db.review_card(int(b["id"]),int(b["quality"]),db_path))
+                except KeyError as e: return self._json(404,{"error":str(e)})
+            return self._json(404,{"error":"Not found"})
+    return H
+def create_server(host="127.0.0.1",port=8113,db_path=db.DB_PATH):
+    db.init_db(db_path); return ThreadingHTTPServer((host,port),make_handler(db_path))
+def main():
+    a=argparse.ArgumentParser(); a.add_argument("--host",default="127.0.0.1"); a.add_argument("--port",type=int,default=int(os.environ.get("PORT","8113"))); args=a.parse_args()
+    s=create_server(args.host,args.port); print(f"LearnLoop SM2 at http://{args.host}:{args.port}")
+    try: s.serve_forever()
+    except KeyboardInterrupt: s.shutdown()
+if __name__=="__main__": main()

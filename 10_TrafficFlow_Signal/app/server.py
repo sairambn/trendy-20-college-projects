@@ -1,0 +1,42 @@
+"""HTTP server for TrafficFlow Signal (port 8110)."""
+from __future__ import annotations
+import argparse, json, mimetypes, os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from app import db, engine
+STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
+
+def make_handler(db_path):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a): return
+        def _json(self, c, d):
+            b = json.dumps(d).encode()
+            self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+        def do_GET(self):
+            p = urlparse(self.path).path
+            if p == "/api/health": return self._json(200, {"status":"ok","service":"TrafficFlow Signal"})
+            if p == "/api/snapshots": return self._json(200, {"snapshots": db.list_snapshots(db_path)})
+            rel = "index.html" if p in ("/","") else p.lstrip("/")
+            fp = os.path.normpath(os.path.join(STATIC_DIR, rel))
+            if not fp.startswith(os.path.normpath(STATIC_DIR)) or not os.path.isfile(fp): return self._json(404, {"error":"Not found"})
+            d = open(fp,"rb").read()
+            self.send_response(200); self.send_header("Content-Type", mimetypes.guess_type(fp)[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
+        def do_POST(self):
+            p = urlparse(self.path).path
+            n = int(self.headers.get("Content-Length","0"))
+            body = json.loads(self.rfile.read(n).decode()) if n else {}
+            if p == "/api/optimize":
+                return self._json(200, engine.compute_webster_timing(body.get("flows", {}), emergency_lane=body.get("emergency_lane") or None))
+            if p == "/api/snapshots":
+                return self._json(201, db.save_snapshot(str(body.get("scenario","Custom Scenario")), body.get("flows",{}), body.get("emergency_lane") or None, db_path))
+            return self._json(404, {"error":"Not found"})
+    return H
+
+def create_server(host="127.0.0.1", port=8110, db_path=db.DB_PATH):
+    db.init_db(db_path); return ThreadingHTTPServer((host, port), make_handler(db_path))
+def main():
+    a = argparse.ArgumentParser(); a.add_argument("--host", default="127.0.0.1"); a.add_argument("--port", type=int, default=int(os.environ.get("PORT","8110"))); args = a.parse_args()
+    s = create_server(args.host, args.port); print(f"TrafficFlow Signal at http://{args.host}:{args.port}")
+    try: s.serve_forever()
+    except KeyboardInterrupt: s.shutdown()
+if __name__ == "__main__": main()

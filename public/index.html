@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendy 20 Final-Year College Projects — Project Centre Showcase</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">PROJECT CENTRE · 2026–2027 FLAGSHIP CATALOG</div>
+      <h1>20 Trendy, Sell-Ready Final-Year College Projects</h1>
+      <p class="lead">Every project ships with <strong>real pure-Python algorithms</strong>, SQLite persistence, a bespoke offline web UI, automated unit tests, <code>PROJECT_REPORT.md</code> (+ 15 Viva Q&amp;As), <code>MONETIZATION.md</code>, and one-click Windows <code>start.bat</code>.</p>
+      <div class="hero-stats">
+        <div><strong>20</strong><span>Complete Projects</span></div>
+        <div><strong>20 / 20</strong><span>Tests Verified</span></div>
+        <div><strong>0</strong><span>External Pip / CDN Deps</span></div>
+        <div><strong>₹2.1L–₹3.1L</strong><span>1-Sale Portfolio Value</span></div>
+      </div>
+      <div class="hero-cta">
+        <a href="#catalog" class="btn primary">Explore All 20 Projects</a>
+        <a href="#lab" class="btn secondary">Try Live In-Browser Demos</a>
+        <a href="https://github.com/sairambn/trendy-20-college-projects" target="_blank" rel="noopener" class="btn ghost">View GitHub Repo ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="revenue" class="card rev-card">
+      <div class="rev-head">
+        <div>
+          <h2>Project Centre Revenue Estimator</h2>
+          <p class="muted">Model your earnings selling these 20 final-year projects to B.Tech / MCA / AI&amp;DS / Cyber / MBA students.</p>
+        </div>
+        <div class="rev-out">
+          <div><span>Monthly Revenue</span><strong id="revMo">₹0</strong></div>
+          <div><span>Annualized Revenue</span><strong id="revYr">₹0</strong></div>
+        </div>
+      </div>
+      <div class="rev-controls">
+        <label>Avg Price / Project: <b id="lblPrice">₹13,000</b>
+          <input id="rngPrice" type="range" min="6000" max="22000" step="500" value="13000" />
+        </label>
+        <label>Students / Month (Total): <b id="lblVol">18</b>
+          <input id="rngVol" type="range" min="4" max="60" step="1" value="18" />
+        </label>
+        <label>Upsell Attach (IEEE Paper/PPT +₹3k): <b id="lblUp">50%</b>
+          <input id="rngUp" type="range" min="0" max="100" step="5" value="50" />
+        </label>
+      </div>
+    </section>
+
+    <section id="catalog" class="section">
+      <div class="section-head">
+        <h2>Project Catalog</h2>
+        <input id="searchIn" class="search" placeholder="Search title, algorithm, department..." />
+      </div>
+      <div id="chipBar" class="chips"></div>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section id="lab" class="card lab-card">
+      <h2>Live In-Browser Algorithm Sandbox (Powered Directly on Vercel)</h2>
+      <p class="muted">Test core algorithms from the portfolio right here — zero backend required. Clone any folder locally for the full SQLite dashboard &amp; viva report.</p>
+      <div class="lab-tabs">
+        <button class="ltab active" data-lab="phish">02 · PhishGuard URL</button>
+        <button class="ltab" data-lab="fraud">04 · Fraud Travel Velocity</button>
+        <button class="ltab" data-lab="cvss">16 · CVSS v3.1</button>
+        <button class="ltab" data-lab="fair">19 · 4/5ths Fairness</button>
+        <button class="ltab" data-lab="q10">20 · Q₁₀ Spoilage</button>
+      </div>
+      <div id="labBody" class="lab-body"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button id="mClose" class="m-close" aria-label="Close">×</button>
+      <div id="mContent"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Trendy 20 Final-Year College Projects · Built by Project Centre · MIT Licensed · Zero External Runtime Dependencies</p>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

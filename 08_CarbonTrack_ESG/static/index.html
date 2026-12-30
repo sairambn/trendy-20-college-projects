@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CarbonTrack ESG — GHG Protocol & Net-Zero Planner</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+<header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#ECFDF5" stroke="#2E6F40" stroke-width="2"/><path d="M10 24c4-10 11-14 17-14-1 10-7 16-17 14z" fill="#2E6F40"/><path d="M10 24l9-7" stroke="#ECFDF5" stroke-width="1.8"/></svg><div><h1>CarbonTrack ESG</h1><p>GHG Protocol Scope 1, 2 &amp; 3 Accounting · Net-Zero Abatement Studio</p></div></div><a class="btn ghost" href="/api/export/csv">Export ESG CSV</a></header>
+<main class="wrap">
+  <section class="kpis">
+    <div class="kpi"><span>Total Footprint</span><strong id="kTotal">—</strong></div>
+    <div class="kpi"><span>Scope 1 / 2 / 3</span><strong id="kSplit" style="font-size:1.15rem">—</strong></div>
+    <div class="kpi"><span>ESG Score / Grade</span><strong id="kScore">—</strong></div>
+    <div class="kpi"><span>Trees Equivalent</span><strong id="kTrees">—</strong></div>
+  </section>
+  <div class="grid2">
+    <section class="card"><h3>Log Emission Activity</h3>
+      <form id="addForm" class="form">
+        <label>Facility <input name="facility" value="HQ Campus" required/></label>
+        <label>Period <input name="period" value="2026-Q3" required/></label>
+        <label class="full">Activity Type <select name="activity_key" id="actSel"></select></label>
+        <label class="full">Quantity <input name="quantity" type="number" step="0.1" min="0.1" value="5000" required/></label>
+        <button class="btn primary full" type="submit">Calculate tCO₂e &amp; Record</button>
+      </form>
+      <h3 style="margin-top:20px">Net-Zero Abatement Levers</h3>
+      <div id="leversBox" class="levers"></div>
+      <div id="planSummary" class="plan-sum"></div>
+    </section>
+    <section class="card"><h3>Scope Breakdown (tCO₂e)</h3><div id="scopeChart"></div><h3 style="margin-top:16px">2026–2040 Decarbonization Pathway</h3><div id="pathChart"></div></section>
+  </div>
+  <section class="card"><h3>Emission Inventory Ledger</h3><div class="twrap"><table><thead><tr><th>Scope</th><th>Facility</th><th>Activity</th><th>Quantity</th><th>Factor</th><th>tCO₂e</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main><script src="app.js"></script></body></html>

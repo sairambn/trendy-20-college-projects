@@ -1,0 +1,3 @@
+# AgriSense SmartFarm requires zero external third-party packages.
+# Built entirely on the Python 3.10+ standard library:
+#   http.server, sqlite3, json, math, csv, urllib, pathlib, unittest

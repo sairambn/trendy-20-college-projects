@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense SmartFarm — Precision Agriculture AI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="14" fill="#2D6A4F" />
+            <path d="M13 33C13 20.5 21.5 12 35 12C35 25.5 26.5 34 14 34" stroke="#E8F3ED" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M13 34L27.5 19.5" stroke="#FBBF24" stroke-width="2.1" stroke-linecap="round" />
+            <circle cx="27.5" cy="19.5" r="2.6" fill="#FBBF24" />
+            <path d="M21 26L19.5 20.5" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="19.5" cy="19.5" r="2" fill="#38BDF8" />
+            <path d="M23.5 23.5L29 25" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="30" cy="25.2" r="2" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>AgriSense</strong>
+          <span>SmartFarm AI</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button type="button" class="nav-item active" data-tab="overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Farm Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="recommender">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <span>AI Crop Recommender</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="fertilizer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6l1 4-2 2v11a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2V9L8 7l1-4z"/><path d="M8 14h8"/></svg>
+          <span>NPK Fertilizer</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="irrigation">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.7l5.7 6.8a8 8 0 1 1-11.4 0L12 2.7z"/></svg>
+          <span>Irrigation ET0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="disease">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+          <span>Disease Triage</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="plots">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/></svg>
+          <span>Saved Farm Plots</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="offline-pill">
+          <span class="dot"></span>
+          <span>100% Offline Engine</span>
+        </div>
+        <p class="footer-meta">Gaussian NB · Liebig · FAO-56</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Farm Overview</h1>
+          <p id="pageSubtitle" class="subtitle">Precision agriculture telemetry, soil NPK balance, and agronomic intelligence</p>
+        </div>
+        <div class="topbar-actions no-print">
+          <a href="/api/export/csv" class="btn btn-secondary" download>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </a>
+          <button type="button" class="btn btn-secondary" id="printAdvisoryBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Advisory
+          </button>
+          <button type="button" class="btn btn-primary" id="quickAddPlotBtn">
+            + Add Plot
+          </button>
+        </div>
+      </header>
+
+      <!-- Tab 1: Farm Overview -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid" id="overviewKpis"></div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Regional Soil NPK Balance</h2>
+                <p class="card-desc">Comparison of Nitrogen, Phosphorus &amp; Potassium across saved plots (kg/ha)</p>
+              </div>
+              <span class="badge badge-leaf">Bar Chart</span>
+            </div>
+            <div id="overviewNpkBars" class="chart-box"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Average Nutrient Profile</h2>
+                <p class="card-desc">Mean farm NPK, pH, humidity &amp; moisture suitability radar</p>
+              </div>
+              <span class="badge badge-amber">Radar SVG</span>
+            </div>
+            <div id="overviewRadar" class="chart-box"></div>
+          </article>
+        </div>
+
+        <div class="grid-3-asymmetric">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Recommended Crop Mix</h2>
+                <p class="card-desc">Distribution across monitored plots</p>
+              </div>
+            </div>
+            <div id="overviewDonut" class="chart-box"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Recent Soil Tests &amp; Plots</h2>
+                <p class="card-desc">Live records stored in SQLite (`data/agrisense.db`)</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="plots">View All →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Plot</th>
+                    <th>Region</th>
+                    <th>NPK (kg/ha)</th>
+                    <th>AI Crop</th>
+                    <th>Yield</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewPlotsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Recent Irrigation Logs</h2>
+                <p class="card-desc">FAO-56 Hargreaves ET0 &amp; applied water depth</p>
+              </div>
+              <span class="badge badge-water">ET0 Telemetry</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Crop</th>
+                    <th>ET0 / ETc</th>
+                    <th>Net Irr.</th>
+                    <th>Volume (L)</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewLogsBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Mandi Reference Prices</h2>
+                <p class="card-desc">Indicative MSP / market prices used in profit simulation</p>
+              </div>
+              <span class="badge badge-amber">₹ / Quintal</span>
+            </div>
+            <div class="table-wrap scroll-y-sm">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Crop</th>
+                    <th>Season</th>
+                    <th>₹/Quintal</th>
+                    <th>₹/Tonne</th>
+                    <th>Trend</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewPricesBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Tab 2: AI Crop Recommender -->
+      <section class="tab-panel" id="tab-recommender">
+        <div class="card preset-bar">
+          <div class="preset-label">
+            <strong>Quick Soil Presets</strong>
+            <span>Click a regional profile to auto-fill sliders</span>
+          </div>
+          <div class="preset-chips" id="presetChips"></div>
+        </div>
+
+        <div class="grid-recommender">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Soil &amp; Climate Inputs</h2>
+                <p class="card-desc">Adjust readings to run live Gaussian Naive Bayes classification</p>
+              </div>
+              <span class="badge badge-leaf">7 Features</span>
+            </div>
+            <form id="recommenderForm" class="sliders-grid">
+              <div class="slider-group" data-field="N"></div>
+              <div class="slider-group" data-field="P"></div>
+              <div class="slider-group" data-field="K"></div>
+              <div class="slider-group" data-field="temperature"></div>
+              <div class="slider-group" data-field="humidity"></div>
+              <div class="slider-group" data-field="ph"></div>
+              <div class="slider-group" data-field="rainfall"></div>
+              <div class="form-row-inline">
+                <label class="field-inline">
+                  <span>Farm Area (ha)</span>
+                  <input type="number" id="recAreaHa" min="0.1" max="500" step="0.1" value="1.0" />
+                </label>
+                <button type="submit" class="btn btn-primary">Run GNB Predictor</button>
+              </div>
+            </form>
+          </article>
+
+          <div class="stack-gap">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Top 5 Crop Recommendations</h2>
+                  <p class="card-desc">Softmax-normalized Gaussian Naive Bayes posterior probabilities (Σp = 1.0)</p>
+                </div>
+                <span class="badge badge-leaf" id="recProbSumBadge">Σp = 1.00</span>
+              </div>
+              <div id="recResults" class="rec-list"></div>
+              <div class="rec-actions no-print">
+                <button type="button" class="btn btn-secondary" id="sendToFertBtn">Plan Fertilizer for #1 Crop</button>
+                <button type="button" class="btn btn-primary" id="saveRecAsPlotBtn">Save Soil Test as Plot</button>
+              </div>
+            </article>
+
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Suitability Breakdown</h2>
+                    <p class="card-desc" id="recRadarSubtitle">Top crop factor alignment</p>
+                  </div>
+                </div>
+                <div id="recRadarChart" class="chart-box"></div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Yield &amp; Profit Forecast</h2>
+                    <p class="card-desc">Liebig's Law of the Minimum simulator</p>
+                  </div>
+                  <span class="badge badge-amber" id="recRoiBadge">ROI —</span>
+                </div>
+                <div id="recYieldProfitBox"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: NPK Fertilizer Calculator -->
+      <section class="tab-panel" id="tab-fertilizer">
+        <div class="grid-2-narrow">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>NPK Dosage Solver Inputs</h2>
+                <p class="card-desc">Calculates DAP (18-46-0) first to credit N, then Urea (46% N) &amp; MOP (60% K2O)</p>
+              </div>
+            </div>
+            <form id="fertilizerForm" class="form-stack">
+              <label class="field">
+                <span>Target Crop</span>
+                <select id="fertCrop"></select>
+              </label>
+              <div class="field-pair">
+                <label class="field">
+                  <span>Plot Area</span>
+                  <input type="number" id="fertArea" min="0.1" max="500" step="0.1" value="2.5" />
+                </label>
+                <label class="field">
+                  <span>Unit</span>
+                  <select id="fertUnit">
+                    <option value="acre">Acres</option>
+                    <option value="ha">Hectares</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-triple">
+                <label class="field">
+                  <span>Soil N (kg/ha)</span>
+                  <input type="number" id="fertN" min="0" max="300" step="1" value="45" />
+                </label>
+                <label class="field">
+                  <span>Soil P (kg/ha)</span>
+                  <input type="number" id="fertP" min="0" max="200" step="1" value="22" />
+                </label>
+                <label class="field">
+                  <span>Soil K (kg/ha)</span>
+                  <input type="number" id="fertK" min="0" max="300" step="1" value="28" />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Calculate Commercial Bags</button>
+            </form>
+            <div class="info-callout">
+              <strong>Reference Bag Specs (INR)</strong>
+              <ul>
+                <li>DAP (18-46-0): 50 kg @ ₹1,350</li>
+                <li>Urea (46% N, Neem-Coated): 45 kg @ ₹266.50</li>
+                <li>MOP (60% K₂O): 50 kg @ ₹1,700</li>
+              </ul>
+            </div>
+          </article>
+
+          <div class="stack-gap">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Commercial Fertilizer Prescription</h2>
+                  <p class="card-desc" id="fertSummaryText">Submit soil NPK values to compute dosage</p>
+                </div>
+                <span class="badge badge-leaf" id="fertTotalCostBadge">₹0</span>
+              </div>
+              <div id="fertBagCards" class="bag-grid"></div>
+              <div id="fertCreditNote" class="credit-note"></div>
+            </article>
+
+            <div class="grid-2">
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Deficit / Surplus (kg/ha)</h2>
+                    <p class="card-desc">Current soil vs crop optimum</p>
+                  </div>
+                </div>
+                <div id="fertDeficitChart" class="chart-box"></div>
+              </article>
+
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Split Application Schedule</h2>
+                    <p class="card-desc">Stage-wise dosage for maximum uptake</p>
+                  </div>
+                </div>
+                <div id="fertScheduleList" class="timeline-list"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Irrigation ET0 Planner -->
+      <section class="tab-panel" id="tab-irrigation">
+        <div class="grid-2-narrow">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>FAO-56 Hargreaves ET0 Inputs</h2>
+                <p class="card-desc">Estimates daily evapotranspiration &amp; net liters/acre</p>
+              </div>
+              <span class="badge badge-water">ET0 Model</span>
+            </div>
+            <form id="irrigationForm" class="form-stack">
+              <div class="field-pair">
+                <label class="field">
+                  <span>Crop</span>
+                  <select id="irrCrop"></select>
+                </label>
+                <label class="field">
+                  <span>Growth Stage (Kc)</span>
+                  <select id="irrStage">
+                    <option value="initial">Initial (Emergence)</option>
+                    <option value="mid" selected>Mid-Season (Peak)</option>
+                    <option value="late">Late-Season (Maturity)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-pair">
+                <label class="field">
+                  <span>Min Temp (°C)</span>
+                  <input type="number" id="irrTmin" min="-5" max="40" step="0.5" value="21" />
+                </label>
+                <label class="field">
+                  <span>Max Temp (°C)</span>
+                  <input type="number" id="irrTmax" min="0" max="50" step="0.5" value="33" />
+                </label>
+              </div>
+              <div class="field-pair">
+                <label class="field">
+                  <span>Humidity (%)</span>
+                  <input type="number" id="irrHumidity" min="10" max="100" step="1" value="58" />
+                </label>
+                <label class="field">
+                  <span>Daily Rainfall (mm)</span>
+                  <input type="number" id="irrRain" min="0" max="150" step="0.5" value="0" />
+                </label>
+              </div>
+              <div class="field-triple">
+                <label class="field">
+                  <span>Latitude (°N)</span>
+                  <input type="number" id="irrLat" min="-60" max="60" step="0.5" value="18.5" />
+                </label>
+                <label class="field">
+                  <span>Day of Year</span>
+                  <input type="number" id="irrDoy" min="1" max="365" step="1" value="165" />
+                </label>
+                <label class="field">
+                  <span>Area (acres)</span>
+                  <input type="number" id="irrArea" min="0.1" max="500" step="0.1" value="2.0" />
+                </label>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="irrSaveLog" />
+                <span>Record this calculation to irrigation logs</span>
+              </label>
+              <button type="submit" class="btn btn-water">Compute Irrigation Schedule</button>
+            </form>
+          </article>
+
+          <div class="stack-gap">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Daily Water Balance Summary</h2>
+                  <p class="card-desc" id="irrMethodText">Recommended method will appear here</p>
+                </div>
+                <span class="badge badge-water" id="irrUrgencyBadge">—</span>
+              </div>
+              <div id="irrMetricsGrid" class="metric-strip"></div>
+              <div id="irrWaterChart" class="chart-box"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>7-Day Rolling Irrigation Plan</h2>
+                  <p class="card-desc">Net water requirement adjusted for effective rainfall (USDA SCS)</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Day</th>
+                      <th>ETc (mm)</th>
+                      <th>Rain (mm)</th>
+                      <th>P<sub>eff</sub> (mm)</th>
+                      <th>Net Irr (mm)</th>
+                      <th>L / Acre</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="irrScheduleBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: Disease Triage -->
+      <section class="tab-panel" id="tab-disease">
+        <div class="grid-2-narrow">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h2>Symptom Triage Questionnaire</h2>
+                <p class="card-desc">Select the crop and all visible field symptoms</p>
+              </div>
+              <span class="badge badge-amber">Rule-Weighted</span>
+            </div>
+            <form id="diseaseForm" class="form-stack">
+              <label class="field">
+                <span>Affected Crop</span>
+                <select id="disCrop"></select>
+              </label>
+              <div class="field">
+                <span>Visible Symptoms (select one or more)</span>
+                <div id="symptomChips" class="symptom-grid"></div>
+              </div>
+              <div class="field-pair">
+                <label class="field">
+                  <span>Ambient Humidity (%)</span>
+                  <input type="number" id="disHumidity" min="10" max="100" step="1" value="78" />
+                </label>
+                <label class="field">
+                  <span>Temperature (°C)</span>
+                  <input type="number" id="disTemp" min="5" max="45" step="0.5" value="26" />
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Diagnose Likely Diseases</button>
+            </form>
+          </article>
+
+          <div class="stack-gap">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Ranked Diagnostic Matches</h2>
+                  <p class="card-desc" id="disSummaryText">Choose symptoms and run triage for organic + chemical treatment guidance</p>
+                </div>
+                <span class="badge badge-amber" id="disSeverityBadge">Ready</span>
+              </div>
+              <div id="diseaseResults" class="disease-list"></div>
+              <p class="disclaimer-note" id="disDisclaimer"></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 6: Saved Farm Plots CRUD -->
+      <section class="tab-panel" id="tab-plots">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Saved Farm Plots &amp; Soil Tests</h2>
+              <p class="card-desc">Create, edit, filter, or delete farm plots — AI crop recommendation recalculates automatically on save</p>
+            </div>
+            <div class="toolbar no-print">
+              <input type="search" id="plotSearchInput" placeholder="Search plot, farmer, crop..." class="search-input" />
+              <input type="text" id="plotRegionFilter" placeholder="Filter region..." class="search-input sm" />
+              <button type="button" class="btn btn-primary" id="newPlotModalBtn">+ New Plot</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plot / Farmer</th>
+                  <th>Region &amp; Soil</th>
+                  <th>Area (ac)</th>
+                  <th>N-P-K (kg/ha)</th>
+                  <th>Temp / RH / pH</th>
+                  <th>Rain</th>
+                  <th>AI Crop &amp; Conf.</th>
+                  <th>Yield / Profit</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="plotsTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Farm Plot Modal -->
+  <div class="modal-backdrop hidden" id="plotModal" role="dialog" aria-modal="true" aria-labelledby="plotModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="plotModalTitle">Add Farm Plot</h2>
+        <button type="button" class="icon-close" id="closePlotModalBtn" aria-label="Close modal">×</button>
+      </div>
+      <form id="plotForm" class="form-stack">
+        <input type="hidden" id="plotIdField" />
+        <div class="field-pair">
+          <label class="field">
+            <span>Plot Name *</span>
+            <input type="text" id="plotNameField" required maxlength="100" placeholder="e.g., East Delta Block B" />
+          </label>
+          <label class="field">
+            <span>Farmer Name</span>
+            <input type="text" id="plotFarmerField" maxlength="100" placeholder="e.g., Karthik Raja" />
+          </label>
+        </div>
+        <div class="field-triple">
+          <label class="field">
+            <span>Region</span>
+            <input type="text" id="plotRegionField" maxlength="100" placeholder="e.g., Madurai, TN" />
+          </label>
+          <label class="field">
+            <span>Soil Type</span>
+            <input type="text" id="plotSoilField" maxlength="80" placeholder="e.g., Clay Loam" />
+          </label>
+          <label class="field">
+            <span>Area (acres) *</span>
+            <input type="number" id="plotAreaField" required min="0.1" max="1000" step="0.1" value="2.5" />
+          </label>
+        </div>
+        <div class="field-quad">
+          <label class="field"><span>N (kg/ha)</span><input type="number" id="plotNField" required min="0" max="220" step="1" value="80" /></label>
+          <label class="field"><span>P (kg/ha)</span><input type="number" id="plotPField" required min="0" max="150" step="1" value="48" /></label>
+          <label class="field"><span>K (kg/ha)</span><input type="number" id="plotKField" required min="0" max="220" step="1" value="40" /></label>
+          <label class="field"><span>Soil pH</span><input type="number" id="plotPhField" required min="3.5" max="9.5" step="0.1" value="6.5" /></label>
+        </div>
+        <div class="field-triple">
+          <label class="field"><span>Temperature (°C)</span><input type="number" id="plotTempField" required min="5" max="45" step="0.5" value="25" /></label>
+          <label class="field"><span>Humidity (%)</span><input type="number" id="plotHumField" required min="10" max="100" step="1" value="72" /></label>
+          <label class="field"><span>Rainfall (mm)</span><input type="number" id="plotRainField" required min="20" max="300" step="1" value="120" /></label>
+        </div>
+        <label class="field">
+          <span>Agronomic Notes</span>
+          <textarea id="plotNotesField" rows="2" maxlength="500" placeholder="Optional irrigation, rotation, or pest observations..."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelPlotModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="savePlotSubmitBtn">Save &amp; Run AI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

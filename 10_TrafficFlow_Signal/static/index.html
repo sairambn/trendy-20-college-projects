@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>TrafficFlow Signal — Adaptive Smart Traffic Controller</title><link rel="stylesheet" href="styles.css"/></head>
+<body>
+<header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect x="10" y="3" width="16" height="30" rx="5" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/><circle cx="18" cy="10" r="3" fill="#EF4444"/><circle cx="18" cy="18" r="3" fill="#FACC15"/><circle cx="18" cy="26" r="3" fill="#10B981"/></svg><div><h1>TrafficFlow Signal</h1><p>Webster's Optimal Green-Time Controller · Emergency Green Corridor</p></div></div></header>
+<main class="wrap">
+  <section class="kpis">
+    <div class="kpi"><span>Optimal Cycle</span><strong id="kCycle">—</strong></div>
+    <div class="kpi"><span>NS / EW Green Split</span><strong id="kSplit">—</strong></div>
+    <div class="kpi"><span>Avg Delay (Fixed → AI)</span><strong id="kDelay">—</strong></div>
+    <div class="kpi"><span>Congestion Reduction</span><strong id="kRed">—</strong></div>
+  </section>
+  <div class="grid2">
+    <section class="card"><h3>Live 4-Way Smart Intersection</h3><canvas id="simCanvas" width="440" height="440"></canvas></section>
+    <section class="card"><h3>Lane Flows (Vehicles / Hour)</h3>
+      <div class="sliders">
+        <label>North (N): <b id="vN">820</b> vph <input id="fN" type="range" min="60" max="950" value="820"/></label>
+        <label>South (S): <b id="vS">460</b> vph <input id="fS" type="range" min="60" max="950" value="460"/></label>
+        <label>East (E): <b id="vE">310</b> vph <input id="fE" type="range" min="60" max="950" value="310"/></label>
+        <label>West (W): <b id="vW">290</b> vph <input id="fW" type="range" min="60" max="950" value="290"/></label>
+        <label>Emergency Ambulance Preemption <select id="emSel"><option value="">None (Adaptive Webster)</option><option value="N">Northbound Corridor</option><option value="E">Eastbound Corridor</option></select></label>
+        <div class="btns"><button id="optBtn" class="btn primary">Compute Optimal Timing</button><button id="saveBtn" class="btn sec">Save Snapshot</button></div>
+      </div>
+      <table style="margin-top:16px"><thead><tr><th>Lane</th><th>Flow</th><th>Fixed g</th><th>AI g</th><th>Fixed d</th><th>AI d</th><th>Queue</th></tr></thead><tbody id="laneRows"></tbody></table>
+    </section>
+  </div>
+</main><script src="app.js"></script></body></html>

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroTriage AI — Explainable Emergency Triage &amp; Deterioration Predictor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Clinical Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="10" fill="#0284C7"/>
+            <path d="M16.5 7.5h7v9h9v7h-9v9h-7v-9h-9v-7h9v-9z" fill="#FFFFFF" fill-opacity="0.18"/>
+            <path d="M17.2 8.2h5.6v9h9v5.6h-9v9h-5.6v-9h-9v-5.6h9v-9z" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M5 20h7.5l2.5-5.5 3.6 11 3.3-8 2.1 2.5H35" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">NeuroTriage <span class="brand-ai">AI</span></div>
+          <div class="brand-sub">Explainable Emergency Triage &amp; Early Deterioration Predictor</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary Views">
+        <button class="nav-tab active" data-tab="queue" role="tab" aria-selected="true">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h14M3 10h14M3 15h9" stroke-linecap="round"/></svg>
+          Live Triage Queue
+        </button>
+        <button class="nav-tab" data-tab="predictor" role="tab" aria-selected="false">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 4v12M4 10h12" stroke-linecap="round"/></svg>
+          New Patient Predictor
+        </button>
+        <button class="nav-tab" data-tab="analytics" role="tab" aria-selected="false">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15V9m4 6V5m4 10v-4m4 4V7" stroke-linecap="round"/></svg>
+          Analytics &amp; Validation
+        </button>
+        <button class="nav-tab" data-tab="reference" role="tab" aria-selected="false">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M10 9v4m0-6.5h.01" stroke-linecap="round"/></svg>
+          Clinical Guide
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-pill" id="engineStatus" title="Offline Clinical Engine Ready">
+          <span class="status-dot"></span>
+          <span>Offline Ready</span>
+        </span>
+        <button class="btn btn-secondary btn-sm" id="btnExportCsv" title="Export Queue to CSV">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5M4 15.5h12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          CSV
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btnPrintView" title="Print Current Report">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7V3h8v4M5 14H4a1 1 0 01-1-1V8a1 1 0 011-1h12a1 1 0 011 1v5a1 1 0 01-1 1h-1M6 12h8v5H6v-5z" stroke-linejoin="round"/></svg>
+          Print
+        </button>
+      </div>
+    </header>
+
+    <!-- Print-Only Header -->
+    <div class="print-header">
+      <h1>NeuroTriage AI — Clinical Emergency Triage Report</h1>
+      <p id="printMeta">Explainable NEWS2 + ESI Level 1–5 Decision Support Summary</p>
+    </div>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: LIVE TRIAGE QUEUE ==================== -->
+      <section class="tab-panel active" id="tab-queue" role="tabpanel">
+        <!-- KPI Strip -->
+        <div class="kpi-grid" id="queueKpis">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Queue</div>
+            <div class="kpi-value mono" id="kpiActive">—</div>
+            <div class="kpi-sub" id="kpiTotalSub">Total patients in registry</div>
+          </div>
+          <div class="kpi-card kpi-critical">
+            <div class="kpi-label">Critical (ESI 1–2)</div>
+            <div class="kpi-value mono" id="kpiCritical">—</div>
+            <div class="kpi-sub">Immediate / &lt;10 min target</div>
+          </div>
+          <div class="kpi-card kpi-urgent">
+            <div class="kpi-label">High NEWS2 (≥7)</div>
+            <div class="kpi-value mono" id="kpiHighNews2">—</div>
+            <div class="kpi-sub">Continuous monitoring</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Avg Deterioration Risk</div>
+            <div class="kpi-value mono" id="kpiAvgRisk">—</div>
+            <div class="kpi-sub" id="kpiAvgNews2Sub">Mean active NEWS2</div>
+          </div>
+          <div class="kpi-card kpi-accent">
+            <div class="kpi-label">Clinician Overrides</div>
+            <div class="kpi-value mono" id="kpiOverrides">—</div>
+            <div class="kpi-sub" id="kpiReadingsSub">Audited decisions</div>
+          </div>
+          <div class="kpi-card kpi-stable">
+            <div class="kpi-label">Within-1 ESI Accuracy</div>
+            <div class="kpi-value mono" id="kpiWithin1">—</div>
+            <div class="kpi-sub" id="kpiExactSub">Exact cohort match</div>
+          </div>
+        </div>
+
+        <!-- High-Risk Alert Banner (dynamic) -->
+        <div class="alert-strip hidden" id="criticalAlertStrip">
+          <div class="alert-strip-icon">!</div>
+          <div class="alert-strip-text" id="criticalAlertText"></div>
+        </div>
+
+        <!-- Toolbar / Filters -->
+        <div class="card queue-toolbar">
+          <div class="toolbar-row">
+            <div class="search-box">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+              <input type="text" id="searchInput" placeholder="Search name, MRN, complaint, or zone..." autocomplete="off" />
+            </div>
+
+            <div class="filter-pills" id="esiFilterPills" aria-label="Filter by ESI Level">
+              <button class="pill active" data-esi="all">All ESI</button>
+              <button class="pill pill-esi1" data-esi="1">ESI-1</button>
+              <button class="pill pill-esi2" data-esi="2">ESI-2</button>
+              <button class="pill pill-esi3" data-esi="3">ESI-3</button>
+              <button class="pill pill-esi4" data-esi="4">ESI-4</button>
+              <button class="pill pill-esi5" data-esi="5">ESI-5</button>
+            </div>
+
+            <div class="toolbar-selects">
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="Waiting">Waiting</option>
+                <option value="In Assessment">In Assessment</option>
+                <option value="Treatment">Treatment</option>
+                <option value="Admitted">Admitted</option>
+                <option value="Discharged">Discharged</option>
+              </select>
+
+              <select id="sortSelect" aria-label="Sort queue">
+                <option value="priority">Sort: Auto Priority (ESI → NEWS2)</option>
+                <option value="news2">Sort: Highest NEWS2 First</option>
+                <option value="risk">Sort: Deterioration Risk %</option>
+                <option value="recent">Sort: Most Recently Updated</option>
+                <option value="name">Sort: Patient Name (A–Z)</option>
+              </select>
+
+              <button class="btn btn-primary btn-sm" id="btnQuickNew">+ New Triage</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Queue Table -->
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table class="clinical-table" id="queueTable">
+              <thead>
+                <tr>
+                  <th>Priority</th>
+                  <th>Patient &amp; MRN</th>
+                  <th>Chief Complaint &amp; Red Flags</th>
+                  <th>Latest Vitals (Tabular)</th>
+                  <th>NEWS2 &amp; Trend</th>
+                  <th>24h Risk</th>
+                  <th>Status / Zone</th>
+                  <th class="no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody">
+                <tr><td colspan="8" class="empty-cell">Loading triage queue...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: NEW PATIENT LIVE PREDICTOR ==================== -->
+      <section class="tab-panel" id="tab-predictor" role="tabpanel">
+        <!-- Preset Case Strip -->
+        <div class="preset-bar">
+          <span class="preset-label">Quick Demo Cases:</span>
+          <div class="preset-buttons" id="presetButtons"></div>
+        </div>
+
+        <div class="predictor-grid">
+          <!-- Left: Input Form -->
+          <form class="card form-card" id="predictorForm" novalidate>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Patient Intake &amp; Vital Signs</h2>
+                <p class="card-sub">Adjust any parameter for live NEWS2, ESI &amp; XAI recalculation</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetForm">Reset</button>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field span-2">
+                <label for="fName">Patient Full Name *</label>
+                <input type="text" id="fName" name="full_name" placeholder="e.g., Arjun Subramanian" value="Demo — Intake Patient" required />
+              </div>
+              <div class="field">
+                <label for="fMrn">MRN (optional)</label>
+                <input type="text" id="fMrn" name="mrn" placeholder="Auto-generated" class="mono" />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="fAge">Age (years)</label>
+                <input type="number" id="fAge" name="age" min="0" max="120" value="58" class="mono" required />
+              </div>
+              <div class="field">
+                <label for="fSex">Sex</label>
+                <select id="fSex" name="sex">
+                  <option value="M">Male</option>
+                  <option value="F">Female</option>
+                  <option value="O">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fGtEsi">Clinician ESI Label (opt.)</label>
+                <select id="fGtEsi" name="ground_truth_esi">
+                  <option value="">Unlabeled</option>
+                  <option value="1">ESI-1 (Resuscitation)</option>
+                  <option value="2">ESI-2 (Emergent)</option>
+                  <option value="3">ESI-3 (Urgent)</option>
+                  <option value="4">ESI-4 (Less Urgent)</option>
+                  <option value="5">ESI-5 (Non-Urgent)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fComplaint">Chief Complaint / Presenting Symptoms *</label>
+              <textarea id="fComplaint" name="chief_complaint" rows="2" placeholder="Describe symptoms (e.g., crushing chest pain radiating to left arm, no fever...)">Chest tightness with shortness of breath for 1 hour</textarea>
+              <span class="field-hint">Negation-aware NLP automatically detects cardiac, stroke/FAST, sepsis, anaphylaxis, trauma, &amp; respiratory red flags.</span>
+            </div>
+
+            <div class="section-divider"><span>Physiological Parameters (NEWS2)</span></div>
+
+            <div class="vitals-input-grid">
+              <div class="field">
+                <label for="fRR">Resp. Rate <span class="unit">/min</span></label>
+                <input type="number" id="fRR" min="4" max="70" value="22" class="mono" />
+              </div>
+              <div class="field">
+                <label for="fSpo2">SpO₂ <span class="unit">%</span></label>
+                <input type="number" id="fSpo2" min="50" max="100" value="94" class="mono" />
+              </div>
+              <div class="field">
+                <label for="fSbp">Systolic BP <span class="unit">mmHg</span></label>
+                <input type="number" id="fSbp" min="40" max="280" value="104" class="mono" />
+              </div>
+              <div class="field">
+                <label for="fDbp">Diastolic BP <span class="unit">mmHg</span></label>
+                <input type="number" id="fDbp" min="20" max="180" value="68" class="mono" />
+              </div>
+              <div class="field">
+                <label for="fHr">Heart Rate <span class="unit">bpm</span></label>
+                <input type="number" id="fHr" min="20" max="250" value="108" class="mono" />
+              </div>
+              <div class="field">
+                <label for="fTemp">Temperature <span class="unit">°C</span></label>
+                <input type="number" id="fTemp" min="30" max="44" step="0.1" value="37.2" class="mono" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="fAcvpu">Consciousness (ACVPU)</label>
+                <select id="fAcvpu">
+                  <option value="A">A — Alert (0 pts)</option>
+                  <option value="C">C — New Confusion (+3 pts)</option>
+                  <option value="V">V — Voice Responsive (+3 pts)</option>
+                  <option value="P">P — Pain Responsive (+3 pts)</option>
+                  <option value="U">U — Unresponsive (+3 pts)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fPain">Pain Score: <strong class="mono" id="painValLabel">6 / 10</strong></label>
+                <input type="range" id="fPain" min="0" max="10" value="6" class="range-input" />
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <label class="switch-label">
+                <input type="checkbox" id="fO2" />
+                <span class="switch-ui"></span>
+                <span>On Supplemental Oxygen (NEWS2 +2)</span>
+              </label>
+              <label class="switch-label">
+                <input type="checkbox" id="fCopd" />
+                <span class="switch-ui"></span>
+                <span>COPD / Hypercapnic Scale 2 (Target 88–92%)</span>
+              </label>
+            </div>
+
+            <div class="section-divider"><span>Comorbidities &amp; Risk Factors</span></div>
+            <div class="comorbidity-grid" id="comorbidityCheckboxes"></div>
+
+            <div class="form-footer">
+              <div class="field compact-field">
+                <label for="fNurse">Recorded By</label>
+                <input type="text" id="fNurse" value="RN Triage Desk" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-lg" id="btnAdmitPatient">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10l3.5 3.5L15 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Admit to Triage Queue
+              </button>
+            </div>
+          </form>
+
+          <!-- Right: Live Explainable AI Output -->
+          <div class="results-col" id="liveResultsCol">
+            <div class="card result-hero" id="resultHeroCard">
+              <div class="hero-left">
+                <div class="esi-big-badge" id="predEsiBadge">ESI-—</div>
+                <div class="hero-info">
+                  <div class="hero-title" id="predEsiTitle">Awaiting live input...</div>
+                  <div class="hero-target mono" id="predTargetTime">Target response time: —</div>
+                  <div class="hero-rule" id="predRulePath"></div>
+                </div>
+              </div>
+              <div class="hero-gauges">
+                <div class="gauge-box" id="news2GaugeBox"></div>
+                <div class="risk-meter-box">
+                  <div class="risk-meter-label">24h Deterioration Risk</div>
+                  <div class="risk-meter-value mono" id="predRiskPct">—%</div>
+                  <div class="risk-bar-track">
+                    <div class="risk-bar-fill" id="predRiskFill"></div>
+                  </div>
+                  <div class="risk-meter-sub mono" id="predRiskBand">Baseline: 6.6%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- NEWS2 Breakdown Strip -->
+            <div class="card compact-card">
+              <div class="card-header-sm">
+                <h3>NEWS2 Sub-Score Breakdown</h3>
+                <span class="mono muted-sm" id="predScaleBadge">Scale 1</span>
+              </div>
+              <div class="news2-strip" id="news2BreakdownStrip"></div>
+            </div>
+
+            <!-- XAI Waterfall SVG Chart -->
+            <div class="card compact-card">
+              <div class="card-header-sm">
+                <h3>Explainable AI (XAI) Waterfall — Signed Feature Attribution</h3>
+                <span class="mono muted-sm" id="xaiLogitBadge">z = —</span>
+              </div>
+              <p class="card-hint">Log-odds additive contributions from baseline cohort intercept (b₀ = -2.65, 6.6% base risk). Red bars escalate risk; teal/green bars reduce risk.</p>
+              <div id="xaiWaterfallContainer" class="svg-container"></div>
+            </div>
+
+            <!-- NLP Flags + Justification + Actions -->
+            <div class="card compact-card">
+              <div class="card-header-sm">
+                <h3>Red-Flag NLP &amp; Clinical Justification</h3>
+              </div>
+              <div id="predNlpChips" class="chip-row"></div>
+              <p class="justification-text" id="predJustification"></p>
+              <div class="actions-header">Recommended Immediate Actions</div>
+              <ol class="action-list" id="predActions"></ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ANALYTICS & VALIDATION ==================== -->
+      <section class="tab-panel" id="tab-analytics" role="tabpanel">
+        <div class="kpi-grid" id="metricsKpis">
+          <div class="kpi-card">
+            <div class="kpi-label">Validated Cases</div>
+            <div class="kpi-value mono" id="mCount">—</div>
+            <div class="kpi-sub">Clinician ground-truth labels</div>
+          </div>
+          <div class="kpi-card kpi-accent">
+            <div class="kpi-label">Exact ESI Accuracy</div>
+            <div class="kpi-value mono" id="mExactAcc">—</div>
+            <div class="kpi-sub">Diagonal match rate</div>
+          </div>
+          <div class="kpi-card kpi-stable">
+            <div class="kpi-label">Within-1 ESI Accuracy</div>
+            <div class="kpi-value mono" id="mWithin1Acc">—</div>
+            <div class="kpi-sub">ED triage tolerance band</div>
+          </div>
+          <div class="kpi-card kpi-critical">
+            <div class="kpi-label">High-Acuity Sensitivity</div>
+            <div class="kpi-value mono" id="mSens">—</div>
+            <div class="kpi-sub">Recall for ESI 1–2 cases</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Specificity / F1</div>
+            <div class="kpi-value mono" id="mSpecF1">—</div>
+            <div class="kpi-sub">Binary ESI 1–2 vs 3–5</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Weighted Kappa (κ)</div>
+            <div class="kpi-value mono" id="mKappa">—</div>
+            <div class="kpi-sub">Quadratic inter-rater score</div>
+          </div>
+        </div>
+
+        <div class="analytics-grid-2">
+          <div class="card">
+            <div class="card-header-sm">
+              <h3>ESI Acuity Distribution</h3>
+              <span class="muted-sm">Effective Triage Level</span>
+            </div>
+            <div id="esiDonutChart" class="chart-center"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-sm">
+              <h3>Patient Volume &amp; Safety Balance</h3>
+              <span class="muted-sm">Under-triage vs Over-triage</span>
+            </div>
+            <div id="safetyBarChart" class="svg-container"></div>
+          </div>
+        </div>
+
+        <div class="analytics-grid-2">
+          <div class="card">
+            <div class="card-header-sm">
+              <h3>5×5 ESI Confusion Matrix</h3>
+              <span class="muted-sm">Rows = Clinician Ground Truth, Cols = AI Predicted</span>
+            </div>
+            <div id="confusionMatrixContainer" class="table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-sm">
+              <h3>Binary High-Acuity Validation (ESI 1–2 vs 3–5)</h3>
+              <span class="muted-sm">Clinical Safety Gate</span>
+            </div>
+            <div id="binaryMatrixContainer"></div>
+            <div class="section-divider"><span>Per-Class Classification Report</span></div>
+            <div id="perClassTableContainer" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-sm">
+            <h3>Recent Clinician Override Audit Log</h3>
+            <span class="muted-sm">Human-in-the-loop governance</span>
+          </div>
+          <div id="globalOverrideList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CLINICAL GUIDE / VIVA BRIEF ==================== -->
+      <section class="tab-panel" id="tab-reference" role="tabpanel">
+        <div class="guide-grid">
+          <div class="card">
+            <h3>NEWS2 Clinical Scoring Matrix (Royal College of Physicians)</h3>
+            <div class="table-wrap">
+              <table class="clinical-table compact">
+                <thead>
+                  <tr><th>Parameter</th><th class="s3">3</th><th class="s2">2</th><th class="s1">1</th><th class="s0">0</th><th class="s1">1</th><th class="s2">2</th><th class="s3">3</th></tr>
+                </thead>
+                <tbody class="mono">
+                  <tr><td class="sans-b">Resp. Rate (/min)</td><td>≤8</td><td></td><td>9–11</td><td>12–20</td><td></td><td>21–24</td><td>≥25</td></tr>
+                  <tr><td class="sans-b">SpO₂ Scale 1 (%)</td><td>≤91</td><td>92–93</td><td>94–95</td><td>≥96</td><td></td><td></td><td></td></tr>
+                  <tr><td class="sans-b">SpO₂ Scale 2 (COPD)</td><td>≤83</td><td>84–85</td><td>86–87</td><td>88–92*</td><td>93–94 O₂</td><td>95–96 O₂</td><td>≥97 O₂</td></tr>
+                  <tr><td class="sans-b">Air or Oxygen?</td><td></td><td>O₂</td><td></td><td>Air</td><td></td><td></td><td></td></tr>
+                  <tr><td class="sans-b">Systolic BP (mmHg)</td><td>≤90</td><td>91–100</td><td>101–110</td><td>111–219</td><td></td><td></td><td>≥220</td></tr>
+                  <tr><td class="sans-b">Heart Rate (bpm)</td><td>≤40</td><td></td><td>41–50</td><td>51–90</td><td>91–110</td><td>111–130</td><td>≥131</td></tr>
+                  <tr><td class="sans-b">Consciousness</td><td></td><td></td><td></td><td>A (Alert)</td><td></td><td></td><td>C, V, P, U</td></tr>
+                  <tr><td class="sans-b">Temperature (°C)</td><td>≤35.0</td><td></td><td>35.1–36.0</td><td>36.1–38.0</td><td>38.1–39.0</td><td>≥39.1</td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="card-hint">* On Scale 2, SpO₂ ≥93% scores 0 on room air and 1/2/3 only when receiving supplemental oxygen (hypercapnic toxicity protection).</p>
+          </div>
+
+          <div class="card">
+            <h3>ESI Level 1–5 Response Standards</h3>
+            <div class="esi-ref-list" id="esiRefList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Mathematical Formulation (Viva Quick Reference)</h3>
+          <div class="formula-grid">
+            <div class="formula-box">
+              <div class="formula-title">1. Additive XAI Log-Odds Model</div>
+              <code class="formula-code">z = b₀ + Σ φᵢ(xᵢ)</code>
+              <p>Baseline intercept <code>b₀ = -2.65</code> corresponds to a <code>6.6%</code> baseline ED cohort deterioration risk. Each <code>φᵢ</code> is an exact signed contribution from vitals, NEWS2 extremes, NLP red flags, age, comorbidities, or pain.</p>
+            </div>
+            <div class="formula-box">
+              <div class="formula-title">2. Logistic Deterioration Probability</div>
+              <code class="formula-code">P(det) = σ(z) = 1 / (1 + e⁻ᶻ)</code>
+              <p>Numerically stable sigmoid maps linear predictor <code>z</code> into calibrated probability <code>[0.5%, 99.5%]</code>. An exponential hazard transform <code>1 - exp(-e^(z-0.85))</code> is also computed for comparative benchmarking.</p>
+            </div>
+            <div class="formula-box">
+              <div class="formula-title">3. Quadratic Weighted Cohen's Kappa</div>
+              <code class="formula-code">κ = 1 - (Σ wᵢⱼ Oᵢⱼ) / (Σ wᵢⱼ Eᵢⱼ)</code>
+              <p>Weight matrix <code>wᵢⱼ = (i - j)² / 16</code> penalizes distant triage disagreements (e.g., ESI-1 vs ESI-4) far more heavily than adjacent 1-level differences — the gold standard for ED triage validation.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+      <span>NeuroTriage AI v1.0.0 — Academic Decision-Support Prototype (Not for standalone clinical diagnosis)</span>
+      <span class="mono">Pure Python 3 Stdlib · SQLite · Zero External CDNs</span>
+    </footer>
+  </div>
+
+  <!-- ==================== PATIENT DETAIL MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="patientModal" role="dialog" aria-modal="true" aria-labelledby="modalPatientName">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-mrn mono" id="modalPatientMrn">—</div>
+          <h2 id="modalPatientName">Patient Details</h2>
+          <div class="modal-meta" id="modalPatientMeta"></div>
+        </div>
+        <div class="modal-header-actions no-print">
+          <button class="btn btn-secondary btn-sm" id="btnPrintPatient">Print Summary</button>
+          <button class="btn btn-danger-outline btn-sm" id="btnDeletePatient">Delete</button>
+          <button class="modal-close" id="btnCloseModal" aria-label="Close modal">×</button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

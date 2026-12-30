@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>MedChain RxGuard — Drug Interaction Graph</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#ECFDF5" stroke="#0D9488" stroke-width="2"/><path d="M18 9v18M9 18h18" stroke="#0D9488" stroke-width="3.5" stroke-linecap="round"/></svg><div><h1>MedChain RxGuard</h1><p>Drug–Drug Interaction Graph · Allergy Cross-Reactivity · Renal/Beers Guard</p></div></div><button onclick="window.print()" class="btn ghost">Print Safe Rx</button></header>
+<main class="wrap"><div class="grid2">
+<section class="card"><h3>Prescription Safety Check</h3>
+<label>Patient Name <input id="pat" value="Ramesh Kumar"/></label>
+<div class="row2"><label>Age <input id="age" type="number" value="68"/></label><label>eGFR (mL/min) <input id="egfr" type="number" value="55"/></label></div>
+<label>Drugs (comma-separated) <input id="drugs" value="warfarin, aspirin, clarithromycin"/></label>
+<label>Allergies <input id="allergies" value="penicillin"/></label>
+<div class="btns"><button id="chkBtn" class="btn primary">Audit Rx Safety</button><button id="saveBtn" class="btn sec">Save Rx</button></div>
+<div id="scoreBox" class="score-box"></div><div id="alertsBox" class="alerts"></div></section>
+<section class="card"><h3>Drug Interaction Network Graph (SVG)</h3><div id="graphWrap"></div></section></div>
+<section class="card"><h3>Saved Prescriptions</h3><table><thead><tr><th>Patient</th><th>Age/eGFR</th><th>Medications</th><th>Score</th><th>Status</th></tr></thead><tbody id="rxRows"></tbody></table></section></main><script src="app.js"></script></body></html>

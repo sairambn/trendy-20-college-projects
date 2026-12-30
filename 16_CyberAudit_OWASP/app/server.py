@@ -1,0 +1,30 @@
+"""HTTP server for CyberAudit OWASP (port 8116)."""
+from __future__ import annotations
+import argparse, json, mimetypes, os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from app import engine
+STATIC_DIR=os.path.join(os.path.dirname(os.path.dirname(__file__)),"static")
+class H(BaseHTTPRequestHandler):
+    def log_message(self,*a): return
+    def _json(self,c,d):
+        b=json.dumps(d).encode(); self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self):
+        p=urlparse(self.path).path
+        if p=="/api/health": return self._json(200,{"status":"ok","service":"CyberAudit OWASP"})
+        rel="index.html" if p in ("/","") else p.lstrip("/")
+        fp=os.path.normpath(os.path.join(STATIC_DIR,rel))
+        if not fp.startswith(os.path.normpath(STATIC_DIR)) or not os.path.isfile(fp): return self._json(404,{"error":"Not found"})
+        d=open(fp,"rb").read(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(fp)[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
+    def do_POST(self):
+        p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0")); b=json.loads(self.rfile.read(n).decode()) if n else {}
+        if p=="/api/scan": return self._json(200,engine.scan_code(b.get("code","")))
+        if p=="/api/cvss": return self._json(200,engine.cvss31_score(**{k:float(v) for k,v in b.items() if k in ("av","ac","pr","ui","c","i","a")}))
+        return self._json(404,{"error":"Not found"})
+def create_server(host="127.0.0.1",port=8116): return ThreadingHTTPServer((host,port),H)
+def main():
+    a=argparse.ArgumentParser(); a.add_argument("--host",default="127.0.0.1"); a.add_argument("--port",type=int,default=int(os.environ.get("PORT","8116"))); args=a.parse_args()
+    s=create_server(args.host,args.port); print(f"CyberAudit OWASP at http://{args.host}:{args.port}")
+    try: s.serve_forever()
+    except KeyboardInterrupt: s.shutdown()
+if __name__=="__main__": main()

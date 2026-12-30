@@ -1,0 +1,48 @@
+"""HTTP server for RouteOpt SmartCity (port 8109)."""
+from __future__ import annotations
+import argparse, json, mimetypes, os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from app import db, engine
+STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
+
+def make_handler(db_path):
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a): return
+        def _json(self, c, d):
+            b = json.dumps(d).encode()
+            self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+        def do_GET(self):
+            p = urlparse(self.path).path
+            if p == "/api/health": return self._json(200, {"status":"ok","service":"RouteOpt SmartCity"})
+            if p == "/api/optimize": return self._json(200, engine.optimize_dispatch(db.list_stops(db_path)))
+            if p == "/api/stops": return self._json(200, {"stops": db.list_stops(db_path)})
+            rel = "index.html" if p in ("/","") else p.lstrip("/")
+            fp = os.path.normpath(os.path.join(STATIC_DIR, rel))
+            if not fp.startswith(os.path.normpath(STATIC_DIR)) or not os.path.isfile(fp): return self._json(404, {"error":"Not found"})
+            d = open(fp,"rb").read()
+            self.send_response(200); self.send_header("Content-Type", mimetypes.guess_type(fp)[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(d))); self.end_headers(); self.wfile.write(d)
+        def do_POST(self):
+            p = urlparse(self.path).path
+            if p == "/api/stops":
+                try:
+                    n = int(self.headers.get("Content-Length","0"))
+                    return self._json(201, db.add_stop(json.loads(self.rfile.read(n).decode()), db_path))
+                except ValueError as e: return self._json(400, {"error":str(e)})
+            return self._json(404, {"error":"Not found"})
+        def do_DELETE(self):
+            p = urlparse(self.path).path
+            if p.startswith("/api/stops/"):
+                ok = db.delete_stop(int(p.rsplit("/",1)[-1]), db_path)
+                return self._json(200 if ok else 404, {"deleted":ok})
+            return self._json(404, {"error":"Not found"})
+    return H
+
+def create_server(host="127.0.0.1", port=8109, db_path=db.DB_PATH):
+    db.init_db(db_path); return ThreadingHTTPServer((host, port), make_handler(db_path))
+def main():
+    a = argparse.ArgumentParser(); a.add_argument("--host", default="127.0.0.1"); a.add_argument("--port", type=int, default=int(os.environ.get("PORT","8109"))); args = a.parse_args()
+    s = create_server(args.host, args.port); print(f"RouteOpt SmartCity at http://{args.host}:{args.port}")
+    try: s.serve_forever()
+    except KeyboardInterrupt: s.shutdown()
+if __name__ == "__main__": main()

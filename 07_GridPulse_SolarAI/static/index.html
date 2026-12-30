@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>GridPulse SolarAI — Microgrid Load Balancing &amp; Solar ROI</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="38" height="38"><rect width="36" height="36" rx="9" fill="#FFF7ED" stroke="#D97706" stroke-width="2"/><circle cx="18" cy="18" r="6" fill="#F59E0B"/><path d="M18 5v4M18 27v4M5 18h4M27 18h4M9 9l3 3M24 24l3 3M27 9l-3 3M12 24l-3 3" stroke="#D97706" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><h1>GridPulse SolarAI</h1><p>Smart Microgrid Dispatch · Battery Arbitrage · 25-Yr NPV/IRR Studio</p></div>
+    </div>
+    <a class="btn ghost" href="/api/export/csv">Export CSV</a>
+  </header>
+  <main class="wrap">
+    <section class="kpis">
+      <div class="kpi"><span>Portfolio Capacity</span><strong id="kCap">—</strong></div>
+      <div class="kpi"><span>Avg Project IRR</span><strong id="kIrr">—</strong></div>
+      <div class="kpi"><span>Avg Payback</span><strong id="kPay">—</strong></div>
+      <div class="kpi"><span>25-Yr CO₂ Avoided</span><strong id="kCo2">—</strong></div>
+    </section>
+    <div class="grid2">
+      <section class="card">
+        <h3>Microgrid Sizing Simulator</h3>
+        <form id="simForm" class="form">
+          <label>Site Name <input name="site_name" value="Campus Engineering Roof"/></label>
+          <label>City <select name="city" id="citySel"></select></label>
+          <label>Monthly Load (kWh) <input name="monthly_kwh" type="number" value="1500" min="100"/></label>
+          <label>Array Size (kW) <input name="array_kw" type="number" step="0.5" value="10" min="1"/></label>
+          <label>Battery Storage (kWh) <input name="battery_kwh" type="number" step="1" value="12" min="0"/></label>
+          <label>Grid Tariff (₹/kWh) <input name="tariff_inr" type="number" step="0.1" value="8.8"/></label>
+          <label>Net-Meter Export (₹/kWh) <input name="export_rate_inr" type="number" step="0.1" value="3.5"/></label>
+          <label>Subsidy (%) <input name="subsidy_pct" type="number" value="20" min="0" max="60"/></label>
+          <div class="btns full"><button type="submit" class="btn primary">Run 24h Dispatch</button><button type="button" id="saveBtn" class="btn sec">Save Quote</button></div>
+        </form>
+        <div id="simSummary" class="summary"></div>
+      </section>
+      <section class="card">
+        <h3>24-Hour Solar Generation vs Load &amp; Battery SoC</h3>
+        <div id="chart24h" class="chart"></div>
+        <h3>25-Year Cumulative Cashflow (₹)</h3>
+        <div id="chart25y" class="chart"></div>
+      </section>
+    </div>
+    <section class="card">
+      <h3>Saved Microgrid Proposals</h3>
+      <div class="twrap"><table><thead><tr><th>Site</th><th>City</th><th>Array / Batt</th><th>Net CAPEX</th><th>Yr-1 Savings</th><th>Payback</th><th>IRR</th><th>CO₂ Saved</th><th></th></tr></thead><tbody id="quoteRows"></tbody></table></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

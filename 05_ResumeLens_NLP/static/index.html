@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeLens NLP — Semantic Resume–Job Matching &amp; Skill-Gap Analyzer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Editorial Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+            <path d="M12 9.5h10.5L27 14v15.5a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2v-18a2 2 0 0 1 2-2Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M22.5 9.5V14H27" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M13.5 16h5M13.5 19.5h8.5M13.5 23h5.5" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="23.5" cy="24" r="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+            <line x1="27.2" y1="27.7" x2="31.2" y2="31.7" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">ResumeLens <span class="brand-accent">NLP</span></div>
+          <div class="brand-sub">Semantic Career Intelligence</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-item active" data-tab="dashboard" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Overview Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="analyzer" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.8 9h4.4M9 6.8v4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Live Resume–JD Analyzer</span>
+        </button>
+        <button class="nav-item" data-tab="ranker" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M3 15.5h14M5 12v3.5M10 6v9.5M15 9v6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>Batch Candidate Ranker</span>
+        </button>
+        <button class="nav-item" data-tab="jobs" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="6" width="15" height="10.5" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 6V4.8A1.3 1.3 0 0 1 8.3 3.5h3.4A1.3 1.3 0 0 1 13 4.8V6M2.5 10.2h15" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Job Descriptions</span>
+        </button>
+        <button class="nav-item" data-tab="resumes" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M5 2.5h7l3.5 3.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17V4A1.5 1.5 0 0 1 5 2.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5V6h3.5M6.5 10h7M6.5 13h7M6.5 15.8h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Resume Library</span>
+        </button>
+        <button class="nav-item" data-tab="history" type="button">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="none"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.3M3.5 3.5v3.8h3.8M10 6.5V10l2.4 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>History &amp; Taxonomy</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-badge">
+          <span class="status-dot"></span>
+          <div>
+            <div class="badge-title">Offline NLP Engine</div>
+            <div class="badge-sub" id="sidebarTaxonomyStat">TF-IDF · Cosine · STAR</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm btn-full" id="btnExportCsvSidebar" type="button">Export Analyses CSV</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle Menu">☰</button>
+          <div>
+            <div class="page-eyebrow" id="pageEyebrow">EDITORIAL ANALYTICS</div>
+            <h1 class="page-title" id="pageTitle">Overview Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-actions no-print">
+          <button class="btn btn-outline btn-sm" id="btnQuickPrint" type="button">Print Report</button>
+          <button class="btn btn-primary btn-sm" id="btnQuickAnalyze" type="button">+ New Match Analysis</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: Overview Dashboard -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="hero-strip">
+          <div>
+            <h2 class="serif-title">Precision semantic matching, built transparently.</h2>
+            <p class="hero-desc">Every score combines real smoothed TF-IDF cosine similarity, weighted taxonomy skill coverage, ATS readiness checks, and STAR bullet impact evaluation — running 100% offline with zero external APIs.</p>
+          </div>
+          <div class="hero-formula" aria-label="Composite Match Formula">
+            <div class="formula-label">Composite Score Formula</div>
+            <div class="formula-line"><span>0.42</span> Skill Coverage + <span>0.28</span> TF-IDF</div>
+            <div class="formula-line"><span>0.18</span> ATS Readiness + <span>0.12</span> STAR Impact</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="dashboardKpis"></div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Composite Score Distribution</h3>
+                <p class="card-sub">Histogram across all saved candidate–JD evaluations</p>
+              </div>
+              <span class="chip chip-neutral" id="distTotalBadge">0 runs</span>
+            </div>
+            <div class="chart-box" id="scoreDistChart"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Most Frequent Skill Gaps</h3>
+                <p class="card-sub">Skills most often missing from candidate profiles</p>
+              </div>
+              <span class="chip chip-gap">Priority Upskilling</span>
+            </div>
+            <div class="chart-box" id="skillGapChart"></div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Active Job Roles</h3>
+                <p class="card-sub">Click a role to jump directly into Batch Candidate Ranking</p>
+              </div>
+            </div>
+            <div id="dashboardRolesList" class="roles-compact-list"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Match Tier Breakdown</h3>
+                <p class="card-sub">Classification of saved evaluations by fit threshold</p>
+              </div>
+            </div>
+            <div id="tierBreakdown" class="tier-list"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Recent Match Evaluations</h3>
+              <p class="card-sub">Inspect any saved evaluation to reopen its full visual breakdown</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnViewAllHistory" type="button">View All History</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>Target Role</th>
+                  <th>Composite</th>
+                  <th>Skills</th>
+                  <th>TF-IDF</th>
+                  <th>ATS</th>
+                  <th>Tier</th>
+                  <th class="no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentAnalysesBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: Live Resume-JD Analyzer -->
+      <section class="tab-panel" id="tab-analyzer">
+        <div class="card no-print">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Configure Match Analysis</h3>
+              <p class="card-sub">Pick saved records from your library or paste custom resume and job description text</p>
+            </div>
+            <div class="header-tools">
+              <label class="toggle-inline">
+                <input type="checkbox" id="chkSaveAnalysis" checked />
+                <span>Save result to history</span>
+              </label>
+              <button class="btn btn-ghost btn-sm" id="btnClearAnalyzer" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="grid-2 analyzer-inputs">
+            <div class="input-col">
+              <div class="input-col-head">
+                <label class="field-label" for="selectResume">Candidate Resume</label>
+                <select id="selectResume" class="select-control">
+                  <option value="">— Paste custom resume —</option>
+                </select>
+              </div>
+              <input id="inputCandidateName" class="text-input" type="text" placeholder="Candidate name (e.g., Priya Menon)" />
+              <textarea id="inputResumeText" class="textarea-control" rows="10" placeholder="Paste resume text including summary, experience bullets, skills, education, and contact info..."></textarea>
+            </div>
+
+            <div class="input-col">
+              <div class="input-col-head">
+                <label class="field-label" for="selectJob">Target Job Description</label>
+                <select id="selectJob" class="select-control">
+                  <option value="">— Paste custom JD —</option>
+                </select>
+              </div>
+              <input id="inputJobTitle" class="text-input" type="text" placeholder="Job title (e.g., Backend Python Engineer)" />
+              <textarea id="inputJobText" class="textarea-control" rows="10" placeholder="Paste job description including responsibilities, required qualifications, and preferred skills..."></textarea>
+            </div>
+          </div>
+
+          <div class="analyzer-actions">
+            <button class="btn btn-primary" id="btnRunAnalysis" type="button">Run Semantic Analysis</button>
+            <button class="btn btn-outline" id="btnPrintAnalysis" type="button">Print Feedback Report</button>
+            <span class="hint-text">Uses real smoothed TF-IDF corpus IDF + synonym-aware skill extractor + STAR scorer.</span>
+          </div>
+        </div>
+
+        <div id="analysisEmptyState" class="empty-card">
+          <div class="empty-title">Ready to analyze a resume against a job description</div>
+          <p class="empty-sub">Select a saved resume and role above (or paste text) and click <strong>Run Semantic Analysis</strong> to view the radial match score, skill gaps, TF-IDF terms, ATS audit, STAR bullet heatmap, and learning roadmap.</p>
+        </div>
+
+        <div id="analysisResults" class="results-stack hidden">
+          <!-- Score Hero Banner -->
+          <article class="card score-hero">
+            <div class="ring-col" id="radialScoreRing"></div>
+            <div class="score-meta">
+              <div class="score-header-row">
+                <div>
+                  <span class="tier-badge" id="resultTierBadge">Strong Match</span>
+                  <h2 class="serif-title score-heading" id="resultHeading">Candidate vs Role</h2>
+                </div>
+                <div class="score-right-meta no-print">
+                  <button class="btn btn-outline btn-sm" id="btnExportResultJson" type="button">Export JSON</button>
+                </div>
+              </div>
+              <p class="executive-summary" id="resultSummary"></p>
+              <div class="breakdown-bars" id="resultBreakdownBars"></div>
+              <div class="nlp-telemetry" id="resultTelemetry"></div>
+            </div>
+          </article>
+
+          <!-- Skill Gap Matrix -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Structured Skill Match &amp; Gap Matrix</h3>
+                <p class="card-sub">Curated taxonomy extraction with automatic synonym normalization</p>
+              </div>
+              <div id="skillFilterPills" class="pill-group no-print">
+                <button class="pill active" data-skill-filter="all" type="button">All</button>
+                <button class="pill" data-skill-filter="matched" type="button">Matched</button>
+                <button class="pill" data-skill-filter="missing" type="button">Gaps</button>
+                <button class="pill" data-skill-filter="bonus" type="button">Bonus</button>
+              </div>
+            </div>
+            <div id="synonymBanner" class="synonym-banner hidden"></div>
+            <div class="skill-columns" id="skillColumns"></div>
+            <div class="category-bars-wrap" id="categoryCoverageWrap"></div>
+          </article>
+
+          <!-- TF-IDF Keyphrases + ATS Checklist -->
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">TF-IDF Cosine Keyphrases</h3>
+                  <p class="card-sub">Exact unigram &amp; bigram terms driving semantic similarity</p>
+                </div>
+                <span class="chip chip-primary" id="cosineChip">0.0%</span>
+              </div>
+              <div id="tfidfTermsWrap"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">ATS Readiness Checklist</h3>
+                  <p class="card-sub">Contact completeness, section structure, length &amp; readability</p>
+                </div>
+                <span class="chip chip-matched" id="atsScoreChip">0%</span>
+              </div>
+              <div id="atsChecklistWrap"></div>
+            </article>
+          </div>
+
+          <!-- STAR Bullet Impact Heatmap -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">STAR Bullet Impact Heatmap</h3>
+                <p class="card-sub">Action-verb strength, quantified metrics (%, ₹/$, x), and rewrite coaching for every bullet</p>
+              </div>
+              <div id="starSummaryPills" class="pill-group"></div>
+            </div>
+            <div id="starHeatmapList" class="star-list"></div>
+          </article>
+
+          <!-- Personalized Upskilling Roadmap -->
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Personalized Upskilling Roadmap</h3>
+                <p class="card-sub">Prioritized learning milestones and portfolio mini-projects for every detected skill gap</p>
+              </div>
+              <span class="chip chip-partial" id="roadmapHoursChip">0 hrs total</span>
+            </div>
+            <div id="roadmapList" class="roadmap-grid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: Batch Candidate Ranker -->
+      <section class="tab-panel" id="tab-ranker">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Batch Candidate Leaderboard</h3>
+              <p class="card-sub">Rank every resume in the library against one Job Description using shared corpus IDF</p>
+            </div>
+            <div class="ranker-controls no-print">
+              <label class="field-label sr-only" for="rankJobSelect">Select Job Description</label>
+              <select id="rankJobSelect" class="select-control"></select>
+              <button class="btn btn-primary btn-sm" id="btnRunRanker" type="button">Rank All Candidates</button>
+            </div>
+          </div>
+
+          <div class="rank-kpis" id="rankKpis"></div>
+          <div class="chart-box" id="rankComparisonChart"></div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Candidate</th>
+                  <th>Composite</th>
+                  <th>Skill Cov.</th>
+                  <th>TF-IDF</th>
+                  <th>ATS</th>
+                  <th>STAR</th>
+                  <th>Top Skill Gaps</th>
+                  <th class="no-print">Inspect</th>
+                </tr>
+              </thead>
+              <tbody id="rankTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 4: Job Descriptions CRUD -->
+      <section class="tab-panel" id="tab-jobs">
+        <div class="section-bar">
+          <div>
+            <h2 class="serif-title section-heading">Job Descriptions Library</h2>
+            <p class="card-sub">Manage role descriptions used for live matching, IDF corpus building, and batch ranking</p>
+          </div>
+          <button class="btn btn-primary btn-sm no-print" id="btnAddJob" type="button">+ Add Job Description</button>
+        </div>
+        <div class="entity-grid" id="jobsGrid"></div>
+      </section>
+
+      <!-- TAB 5: Resume Library CRUD -->
+      <section class="tab-panel" id="tab-resumes">
+        <div class="section-bar">
+          <div>
+            <h2 class="serif-title section-heading">Candidate Resume Library</h2>
+            <p class="card-sub">Add, edit, and inspect structured skill tags extracted from every candidate resume</p>
+          </div>
+          <button class="btn btn-primary btn-sm no-print" id="btnAddResume" type="button">+ Add Candidate Resume</button>
+        </div>
+        <div class="entity-grid" id="resumesGrid"></div>
+      </section>
+
+      <!-- TAB 6: History & Taxonomy -->
+      <section class="tab-panel" id="tab-history">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Saved Match Analyses</h3>
+              <p class="card-sub">Filter, review, export, or delete historical evaluation records</p>
+            </div>
+            <div class="header-tools no-print">
+              <input id="historySearch" class="text-input search-input" type="search" placeholder="Search candidate or role..." />
+              <button class="btn btn-outline btn-sm" id="btnExportCsvHistory" type="button">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Candidate</th>
+                  <th>Job Title</th>
+                  <th>Composite</th>
+                  <th>Skills</th>
+                  <th>TF-IDF</th>
+                  <th>ATS</th>
+                  <th>STAR</th>
+                  <th>Tier</th>
+                  <th>Date (UTC)</th>
+                  <th class="no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Curated Skill Taxonomy &amp; Synonym Dictionary</h3>
+              <p class="card-sub" id="taxonomySubtitle">Pure Python offline knowledge base powering extraction &amp; normalization</p>
+            </div>
+            <span class="chip chip-primary" id="taxonomyTotalChip">150+ skills</span>
+          </div>
+          <div id="taxonomyGrid" class="taxonomy-grid"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Job CRUD Modal -->
+  <div class="modal-backdrop hidden" id="jobModal" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="serif-title" id="jobModalTitle">Add Job Description</h3>
+        <button class="modal-close" data-close="jobModal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="jobForm" class="modal-body">
+        <input type="hidden" id="jobFormId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="jobTitleInput">Role Title *</label>
+            <input id="jobTitleInput" class="text-input" required placeholder="e.g., Backend Engineer (Python)" />
+          </div>
+          <div class="form-group">
+            <label for="jobCompanyInput">Company</label>
+            <input id="jobCompanyInput" class="text-input" placeholder="e.g., CloudScale India" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="jobLocationInput">Location</label>
+            <input id="jobLocationInput" class="text-input" placeholder="Bengaluru / Remote" />
+          </div>
+          <div class="form-group">
+            <label for="jobExpInput">Experience</label>
+            <input id="jobExpInput" class="text-input" placeholder="2–4 years" />
+          </div>
+          <div class="form-group">
+            <label for="jobSalaryInput">Salary Range</label>
+            <input id="jobSalaryInput" class="text-input" placeholder="₹14L – ₹22L" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="jobDeptInput">Department</label>
+          <input id="jobDeptInput" class="text-input" placeholder="Engineering / Data / Security" />
+        </div>
+        <div class="form-group">
+          <label for="jobDescInput">Full Job Description *</label>
+          <textarea id="jobDescInput" class="textarea-control" rows="10" required placeholder="Paste responsibilities, Required Qualifications, and Preferred / Nice to Have sections..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close="jobModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Job Description</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resume CRUD Modal -->
+  <div class="modal-backdrop hidden" id="resumeModal" role="dialog" aria-modal="true" aria-labelledby="resumeModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="serif-title" id="resumeModalTitle">Add Candidate Resume</h3>
+        <button class="modal-close" data-close="resumeModal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="resumeForm" class="modal-body">
+        <input type="hidden" id="resumeFormId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="resumeNameInput">Candidate Name *</label>
+            <input id="resumeNameInput" class="text-input" required placeholder="e.g., Arjun Verma" />
+          </div>
+          <div class="form-group">
+            <label for="resumeEmailInput">Email</label>
+            <input id="resumeEmailInput" class="text-input" type="email" placeholder="arjun@example.edu" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="resumeRoleInput">Target Role</label>
+            <input id="resumeRoleInput" class="text-input" placeholder="Full-Stack Developer" />
+          </div>
+          <div class="form-group">
+            <label for="resumeExpInput">Experience (Years)</label>
+            <input id="resumeExpInput" class="text-input" type="number" min="0" max="50" step="0.5" value="2" />
+          </div>
+          <div class="form-group">
+            <label for="resumeLocationInput">Location</label>
+            <input id="resumeLocationInput" class="text-input" placeholder="Chennai, India" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="resumeContentInput">Resume Plain Text *</label>
+          <textarea id="resumeContentInput" class="textarea-control" rows="11" required placeholder="Paste full resume content with contact line, summary, experience bullet points, skills, education, and projects..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close="resumeModal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Candidate Resume</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

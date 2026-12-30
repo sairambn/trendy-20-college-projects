@@ -1,0 +1,5 @@
+# NeuroTriage AI — Zero External Dependencies
+# This project runs purely on the Python 3.10+ Standard Library
+# (sqlite3, http.server, json, math, re, csv, dataclasses, unittest).
+#
+# No pip install is required. Works 100% offline!

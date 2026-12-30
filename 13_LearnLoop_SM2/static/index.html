@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>LearnLoop SM2 — Adaptive Learning & BKT</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/><path d="M9 22l6-8 6 5 6-9" stroke="#4338CA" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><div><h1>LearnLoop SM2</h1><p>SuperMemo-2 Spaced Repetition · Bayesian Knowledge Tracing · Forgetting Curve</p></div></div><span class="pill">Mastery: <b id="avgM">0%</b></span></header>
+<main class="wrap"><div class="grid2">
+<section class="card flash"><small id="cTopic">TOPIC</small><h2 id="cFront">Loading...</h2><div id="cBack" class="answer hidden"></div>
+<div class="btns"><button id="flipBtn" class="btn primary">Show Answer</button></div>
+<div id="rateBtns" class="rate-row hidden"><button data-q="1" class="btn bad">Again (1)</button><button data-q="3" class="btn warn">Hard (3)</button><button data-q="4" class="btn ok">Good (4)</button><button data-q="5" class="btn ind">Easy (5)</button></div></section>
+<section class="card"><h3>Ebbinghaus Forgetting Curve (30-Day Retention)</h3><div id="curveChart"></div><h3 style="margin-top:14px">Add Flashcard</h3>
+<form id="addForm" class="form"><input name="topic" placeholder="Topic (e.g. AI)" required/><input name="front" placeholder="Question" required/><input name="back" placeholder="Answer" required/><button class="btn primary">Add Card</button></form></section></div>
+<section class="card"><h3>Knowledge Tracing Mastery Deck</h3><table><thead><tr><th>Topic</th><th>Question</th><th>Reps</th><th>Interval</th><th>Ease</th><th>BKT Mastery</th></tr></thead><tbody id="deckRows"></tbody></table></section></main><script src="app.js"></script></body></html>

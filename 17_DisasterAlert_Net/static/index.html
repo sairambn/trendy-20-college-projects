@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DisasterAlert Net — Dijkstra Evacuation Router</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#450A0A" stroke="#F87171" stroke-width="2"/><path d="M18 8l11 19H7L18 8z" stroke="#FCA5A5" stroke-width="2" fill="none"/><path d="M18 15v5M18 23h.01" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/></svg><div><h1>DisasterAlert Net</h1><p>Multi-Hazard Risk Engine · Dijkstra Safe-Path Evacuation Routing</p></div></div><span id="alertBadge" class="badge">Calculating...</span></header>
+<main class="wrap"><div class="grid2">
+<section class="card"><h3>Evacuation Safe-Path Controls</h3>
+<label>Start Zone <select id="startSel"></select></label>
+<label>Target Shelter <select id="goalSel"></select></label>
+<label>Active Hazard to Avoid <select id="hzSel"><option value="flood">Severe Flood</option><option value="cyclone">Cyclone Wind</option><option value="quake">Seismic Damage</option></select></label>
+<button id="routeBtn" class="btn primary">Compute Safest Dijkstra Route</button>
+<h3 style="margin-top:18px">Live Hazard Telemetry</h3>
+<label>Rainfall (mm): <b id="lr">120</b> <input id="rain" type="range" min="0" max="250" value="120"/></label>
+<label>River Level (%): <b id="lv">78</b> <input id="river" type="range" min="0" max="100" value="78"/></label>
+<label>Wind (km/h): <b id="lw">90</b> <input id="wind" type="range" min="0" max="180" value="90"/></label>
+<label>Seismic Mag: <b id="ls">3.1</b> <input id="seis" type="range" min="1" max="8" step="0.1" value="3.1"/></label>
+<div id="riskOut" class="box"></div></section>
+<section class="card"><h3>Interactive Evacuation Network Map (SVG)</h3><div id="mapBox"></div><p id="pathOut" class="box"></p></section></div></main><script src="app.js"></script></body></html>

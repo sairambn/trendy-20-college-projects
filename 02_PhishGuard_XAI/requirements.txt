@@ -1,0 +1,2 @@
+# PhishGuard XAI uses ZERO external pip packages.
+# Pure Python 3.10+ Standard Library only (sqlite3, http.server, unicodedata, ipaddress, math, csv, json).

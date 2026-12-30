@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard XAI — Real-Time Phishing &amp; Homograph SOC</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left SOC Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-wrap" aria-hidden="true">
+          <svg class="logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4L8 10.5V22.5C8 33.1 14.8 41.2 24 44C33.2 41.2 40 33.1 40 22.5V10.5L24 4Z"
+                  fill="#0E172A" stroke="#22D3EE" stroke-width="2.2" />
+            <circle cx="24" cy="23" r="10.5" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="1.3" stroke-dasharray="3 2" />
+            <circle cx="24" cy="23" r="6" stroke="#22D3EE" stroke-opacity="0.65" stroke-width="1.4" />
+            <line x1="24" y1="23" x2="31.5" y2="16.5" stroke="#10B981" stroke-width="2" stroke-linecap="round" />
+            <circle cx="24" cy="23" r="2.2" fill="#22D3EE" />
+            <circle cx="31.5" cy="16.5" r="1.8" fill="#EF4444" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PhishGuard <span class="accent">XAI</span></span>
+          <span class="brand-sub">Threat &amp; Homograph SOC</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <button class="nav-item active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>SOC Overview</span>
+        </button>
+        <button class="nav-item" data-tab="url-scanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Live URL Scanner</span>
+        </button>
+        <button class="nav-item" data-tab="email-scanner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span>Email &amp; Smishing</span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          <span>Scan History</span>
+        </button>
+        <button class="nav-item" data-tab="rules">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Policy Rules</span>
+        </button>
+        <button class="nav-item" data-tab="benchmark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 15 4-4 4 3 5-7"/></svg>
+          <span>Benchmark Lab</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status">
+          <span class="pulse-dot"></span>
+          <span>Offline Engine Ready</span>
+        </div>
+        <div class="engine-meta mono">v1.0.0 · 35 Brands · Stdlib</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">SOC Threat Overview</h1>
+          <p id="page-subtitle" class="subtitle">Real-time explainable phishing URL, email, smishing &amp; Unicode homograph detection</p>
+        </div>
+        <div class="topbar-actions no-print">
+          <a href="/api/export/csv" class="btn btn-secondary" download="phishguard_xai_report.csv">Export CSV</a>
+          <button id="btn-print" class="btn btn-secondary" type="button">Print Report</button>
+          <button id="btn-quick-scan" class="btn btn-primary" type="button">+ New URL Scan</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- TAB 1: SOC OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="kpi-grid" id="overview-kpis"></div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-head">
+                <h3>Average Fleet Risk</h3>
+                <span class="tag mono">0–100</span>
+              </div>
+              <div id="overview-gauge" class="gauge-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Verdict Distribution</h3>
+                <span class="tag">All Scans</span>
+              </div>
+              <div id="overview-donut" class="donut-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Detection Accuracy</h3>
+                <span class="tag mono">F1 / Bench</span>
+              </div>
+              <div id="overview-metrics-mini" class="mini-metrics"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>10-Day Threat Telemetry</h3>
+                <span class="legend-inline">
+                  <i class="dot dot-safe"></i>Safe
+                  <i class="dot dot-warn"></i>Suspicious
+                  <i class="dot dot-crit"></i>Phishing/Critical
+                </span>
+              </div>
+              <div id="overview-timeline" class="chart-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Top MITRE ATT&amp;CK Techniques</h3>
+                <span class="tag mono">Mapped</span>
+              </div>
+              <div id="overview-mitre" class="list-bars"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Top Triggered XAI Signals</h3>
+                <span class="tag">Feature Frequency</span>
+              </div>
+              <div id="overview-features" class="list-bars"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Recent Threat Inspections</h3>
+                <button class="link-btn" data-jump="history" type="button">View all →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Target</th>
+                      <th>Type</th>
+                      <th>Score</th>
+                      <th>Verdict</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-recent-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: LIVE URL SCANNER -->
+        <section id="tab-url-scanner" class="tab-panel">
+          <div class="card">
+            <div class="card-head">
+              <h3>Analyze Suspicious URL</h3>
+              <span class="tag mono">24 Features · IDN/Unicode · Entropy</span>
+            </div>
+            <form id="url-scan-form" class="scan-form" autocomplete="off">
+              <div class="input-row">
+                <input id="url-input" class="input mono" type="text" placeholder="https://example.com/login or paste punycode/Cyrillic URL..." required />
+                <button class="btn btn-primary" type="submit" id="url-submit-btn">Run XAI Scan</button>
+              </div>
+              <input id="url-note-input" class="input input-sm" type="text" placeholder="Optional analyst note (e.g. Reported by finance team)" />
+            </form>
+
+            <div class="presets-bar">
+              <span class="preset-label">One-Click Attack Presets:</span>
+              <button class="chip chip-crit" type="button" data-url-preset="paypal_homograph">Cyrillic PayPal Homograph</button>
+              <button class="chip chip-crit" type="button" data-url-preset="sbi_typosquat">SBI Typosquat</button>
+              <button class="chip chip-crit" type="button" data-url-preset="apple_punycode">Apple Punycode</button>
+              <button class="chip chip-crit" type="button" data-url-preset="ip_at_redirect">IP Host + @ Redirect</button>
+              <button class="chip chip-warn" type="button" data-url-preset="dga_entropy">DGA High-Entropy .top</button>
+              <button class="chip chip-safe" type="button" data-url-preset="legit_github">Legit GitHub</button>
+              <button class="chip chip-safe" type="button" data-url-preset="legit_hdfc">Legit HDFC</button>
+            </div>
+          </div>
+
+          <div id="url-result-container" class="result-area">
+            <div class="empty-state">
+              <p>Enter a URL above or pick a one-click attack preset to run full XAI lexical, homograph, entropy, and brand-spoofing analysis.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: EMAIL & SMISHING ANALYZER -->
+        <section id="tab-email-scanner" class="tab-panel">
+          <div class="card">
+            <div class="card-head">
+              <h3>Email &amp; SMS Smishing Inspector</h3>
+              <div class="toggle-group" role="group" aria-label="Message channel">
+                <button type="button" class="toggle-btn active" data-channel="email">Email</button>
+                <button type="button" class="toggle-btn" data-channel="sms">SMS / Smishing</button>
+              </div>
+            </div>
+
+            <form id="email-scan-form" class="form-grid" autocomplete="off">
+              <div class="field">
+                <label for="email-sender">From / Sender Header</label>
+                <input id="email-sender" class="input mono" type="text" placeholder="PayPal Security &lt;alerts@paypa1-support.xyz&gt;" />
+              </div>
+              <div class="field">
+                <label for="email-reply-to">Reply-To Address (optional)</label>
+                <input id="email-reply-to" class="input mono" type="text" placeholder="recover@mail-bounce.top" />
+              </div>
+              <div class="field field-full">
+                <label for="email-subject">Subject Line</label>
+                <input id="email-subject" class="input" type="text" placeholder="Final Warning: Account Suspended" />
+              </div>
+              <div class="field field-full">
+                <label for="email-body">Message Body</label>
+                <textarea id="email-body" class="input textarea" rows="5" placeholder="Paste full email or SMS content here. Embedded URLs are automatically extracted and recursively analyzed..."></textarea>
+              </div>
+              <div class="field-full form-actions">
+                <button class="btn btn-primary" type="submit" id="email-submit-btn">Analyze Message</button>
+                <button class="btn btn-secondary" type="button" id="email-clear-btn">Clear</button>
+              </div>
+            </form>
+
+            <div class="presets-bar">
+              <span class="preset-label">Presets:</span>
+              <button class="chip chip-crit" type="button" data-email-preset="paypal_email">PayPal Suspend Spoof</button>
+              <button class="chip chip-crit" type="button" data-email-preset="hdfc_sms">HDFC KYC SMS Smishing</button>
+              <button class="chip chip-crit" type="button" data-email-preset="m365_email">Microsoft 365 Reset</button>
+              <button class="chip chip-safe" type="button" data-email-preset="legit_uni">Legit University Email</button>
+            </div>
+          </div>
+
+          <div id="email-result-container" class="result-area">
+            <div class="empty-state">
+              <p>Submit an email or SMS message to inspect sender spoofing, Reply-To mismatch, social-engineering urgency, OTP/KYC lures, and embedded URLs.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SCAN HISTORY -->
+        <section id="tab-history" class="tab-panel">
+          <div class="card">
+            <div class="card-head">
+              <h3>Scan Archive &amp; Search</h3>
+              <span id="history-count" class="tag mono">0 records</span>
+            </div>
+            <div class="filter-bar">
+              <input id="history-search" class="input" type="search" placeholder="Search URL, sender, subject, or matched brand..." />
+              <select id="history-type" class="input select">
+                <option value="all">All Types</option>
+                <option value="url">URL</option>
+                <option value="email">Email</option>
+                <option value="sms">SMS</option>
+              </select>
+              <select id="history-verdict" class="input select">
+                <option value="all">All Verdicts</option>
+                <option value="Critical">Critical</option>
+                <option value="Phishing">Phishing</option>
+                <option value="Suspicious">Suspicious</option>
+                <option value="Safe">Safe</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Time (UTC)</th>
+                    <th>Type</th>
+                    <th>Target / Sender</th>
+                    <th>Score</th>
+                    <th>Verdict</th>
+                    <th>MITRE</th>
+                    <th class="no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: POLICY RULES -->
+        <section id="tab-rules" class="tab-panel">
+          <div class="card">
+            <div class="card-head">
+              <h3>Add Allowlist / Blocklist Rule</h3>
+              <span class="tag">Block Overrides Allow</span>
+            </div>
+            <form id="rule-form" class="rule-form" autocomplete="off">
+              <select id="rule-type" class="input select">
+                <option value="block">Blocklist (Force 95+)</option>
+                <option value="allow">Allowlist (Force ≤ 8)</option>
+              </select>
+              <select id="rule-mode" class="input select">
+                <option value="domain">Domain Match</option>
+                <option value="contains">Contains Substring</option>
+                <option value="exact">Exact Match</option>
+              </select>
+              <input id="rule-pattern" class="input mono" type="text" placeholder="e.g. evil-phish.xyz" required />
+              <input id="rule-note" class="input" type="text" placeholder="Reason / campaign note" />
+              <button class="btn btn-primary" type="submit">Add Rule</button>
+            </form>
+            <div id="rule-feedback" class="feedback" hidden></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Active Policy Rules</h3>
+              <span id="rules-count" class="tag mono">0 rules</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Policy</th>
+                    <th>Mode</th>
+                    <th>Pattern</th>
+                    <th>Note</th>
+                    <th>Created</th>
+                    <th class="no-print">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rules-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: BENCHMARK LAB -->
+        <section id="tab-benchmark" class="tab-panel">
+          <div class="card">
+            <div class="card-head">
+              <h3>Model Evaluation &amp; Threshold Tuning</h3>
+              <div class="threshold-control">
+                <label for="bench-threshold">Decision Threshold: <strong id="bench-threshold-val" class="mono accent">50</strong></label>
+                <input id="bench-threshold" type="range" min="20" max="85" step="5" value="50" />
+              </div>
+            </div>
+            <div id="bench-kpis" class="kpi-grid"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Confusion Matrix (Labeled Benchmark)</h3>
+                <span class="tag mono">TP / FP / FN / TN</span>
+              </div>
+              <div id="bench-matrix" class="matrix-box"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Precision / Recall / F1 vs Threshold</h3>
+                <span class="legend-inline">
+                  <i class="dot dot-cyan"></i>F1
+                  <i class="dot dot-safe"></i>Precision
+                  <i class="dot dot-warn"></i>Recall
+                </span>
+              </div>
+              <div id="bench-curve" class="chart-box"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Labeled Validation Samples</h3>
+              <span id="bench-sample-count" class="tag mono">16 samples</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Target</th>
+                    <th>Ground Truth</th>
+                    <th>Score</th>
+                    <th>Predicted</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="bench-samples-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail Inspection Modal -->
+  <div id="detail-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Scan Report</h3>
+        <button id="modal-close" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

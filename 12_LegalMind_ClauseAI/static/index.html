@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>LegalMind ClauseAI — Contract Risk Auditor</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#FAF8F4" stroke="#7F1D1D" stroke-width="2"/><path d="M18 8v20M10 14h16M10 14l-3 7h6l-3-7zM26 14l-3 7h6l-3-7z" stroke="#7F1D1D" stroke-width="1.8" fill="none"/></svg><div><h1>LegalMind ClauseAI</h1><p>Automated Contract Risk Analyzer · Redline Auditor · Safe NDA/MSA Templates</p></div></div></header>
+<main class="wrap"><div class="grid2">
+<section class="card"><h3>Paste Contract Text</h3>
+<input id="titleIn" value="SaaS Vendor MSA Review" style="width:100%;margin-bottom:10px"/>
+<textarea id="txtIn" rows="11">This agreement shall automatically renew for successive 12-month periods. Client agrees to defend and indemnify Vendor from any and all claims with unlimited liability. All work is work made for hire and Client assigns all right, title, and interest. Client shall not compete for 2 years. Vendor may terminate without cause at sole discretion.</textarea>
+<div class="btns"><button id="scanBtn" class="btn primary">Audit Clauses</button><button id="tplBtn" class="btn sec">Load Safe MSA</button><button id="saveBtn" class="btn ghost">Save Audit</button></div></section>
+<section class="card"><h3>Risk Score &amp; Redline Findings</h3><div id="scoreCard" class="score"></div><div id="findingsBox" class="findings"></div><div id="missingBox" class="missing"></div></section></div>
+<section class="card"><h3>Recent Saved Audits</h3><table><thead><tr><th>Title</th><th>Risk Score</th><th>Grade</th><th>Date</th></tr></thead><tbody id="auditRows"></tbody></table></section></main><script src="app.js"></script></body></html>

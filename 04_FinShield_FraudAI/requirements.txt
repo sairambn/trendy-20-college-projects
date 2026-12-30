@@ -1,0 +1,3 @@
+# FinShield FraudAI has ZERO external pip dependencies.
+# Built strictly with Python 3.10+ standard library modules:
+# sqlite3, http.server, json, csv, math, statistics, datetime, urllib, unittest.

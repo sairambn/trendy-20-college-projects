@@ -1,0 +1,6 @@
+# ResumeLens NLP — Zero External Python Dependencies
+# Uses 100% Python 3.9+ Standard Library:
+#   re, math, json, csv, io, sqlite3, collections, pathlib,
+#   http.server, urllib.parse, argparse, datetime, contextlib
+#
+# No pip packages are required to run or test this project.

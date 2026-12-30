@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinShield FraudAI — Real-Time Financial Fraud Detection &amp; Anomaly Scoring Engine</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230B1018'/%3E%3Cpath d='M18 5L29 9.5V17.5C29 24 24.3 28.9 18 31C11.7 28.9 7 24 7 17.5V9.5L18 5Z' fill='%23121926' stroke='%2310B981' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='5' fill='none' stroke='%2338BDF8' stroke-width='1.8'/%3E%3Cpath d='M10 18H14L16 14L19 22L21 18H26' fill='none' stroke='%2310B981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10B981" />
+                <stop offset="100%" stop-color="#38BDF8" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="10" fill="#0F1724" stroke="#243247" stroke-width="1" />
+            <path d="M20 5L32 10V19C32 26.2 26.9 31.8 20 34.5C13.1 31.8 8 26.2 8 19V10L20 5Z"
+                  fill="#121926" stroke="url(#shieldGrad)" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="20" cy="19.5" r="5.5" fill="none" stroke="#243247" stroke-width="1.5" />
+            <path d="M11 19.5H15.2L17.3 14.5L20.4 24.5L22.6 19.5H29"
+                  fill="none" stroke="#10B981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="29" cy="19.5" r="1.5" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">FinShield <span>FraudAI</span></div>
+          <div class="brand-sub">Anomaly Scoring Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Command Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="simulator">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Live Simulator</span>
+        </button>
+        <button class="nav-item" data-tab="queue">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          <span>Investigation Queue</span>
+          <span class="nav-badge" id="nav-open-badge">0</span>
+        </button>
+        <button class="nav-item" data-tab="lab">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16c2-6 5-10 13-11"/><circle cx="12" cy="9" r="2"/></svg>
+          <span>Threshold &amp; ROC Lab</span>
+        </button>
+        <button class="nav-item" data-tab="customers">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customer Profiles</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill"><span class="pulse-dot"></span><span>Engine Online · Local SQLite</span></div>
+        <div class="footer-meta mono">v1.0.0 · Port 8104 · 0 External Deps</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Command Dashboard</h1>
+          <p id="page-subtitle" class="muted">Real-time multi-signal ensemble telemetry, geo-velocity monitoring, and explainable risk scoring</p>
+        </div>
+        <div class="topbar-actions no-print">
+          <button class="btn btn-secondary" id="btn-refresh" title="Reload live metrics">↻ Refresh</button>
+          <a class="btn btn-secondary" href="/api/export/csv" download="finshield_fraud_audit.csv">↓ Export CSV</a>
+          <button class="btn btn-primary" id="btn-print">⎙ Audit Report</button>
+        </div>
+      </header>
+
+      <!-- Print-only header -->
+      <div class="print-only print-header">
+        <h2>FinShield FraudAI — Executive Fraud Risk Audit Report</h2>
+        <p id="print-timestamp" class="mono"></p>
+      </div>
+
+      <!-- TAB 1: Command Dashboard -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Hourly Transaction Activity (24h Local)</h3>
+                <span class="card-sub">Legitimate vs. confirmed fraud density across circadian hours</span>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot dot-emerald"></i>Legit</span>
+                <span><i class="dot dot-rose"></i>Fraud</span>
+              </div>
+            </div>
+            <div id="chart-hourly" class="chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Risk Score vs. Transaction Amount</h3>
+                <span class="card-sub">Log-scaled INR exposure · click any point to inspect XAI details</span>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot dot-sky"></i>Legit</span>
+                <span><i class="dot dot-rose"></i>Fraud</span>
+              </div>
+            </div>
+            <div id="chart-scatter" class="chart-wrap"></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Decision Tier Mix</h3>
+                <span class="card-sub">Current ensemble routing distribution</span>
+              </div>
+            </div>
+            <div id="chart-tiers" class="tier-bars"></div>
+          </div>
+
+          <div class="card span-2">
+            <div class="card-header">
+              <div>
+                <h3>Highest-Risk Alerts</h3>
+                <span class="card-sub">Immediate XAI explanations &amp; geo-velocity anomalies</span>
+              </div>
+              <button class="btn btn-ghost" data-goto="queue">Open Full Queue →</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Tx ID</th>
+                    <th>Customer</th>
+                    <th>Merchant / Geo</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Score</th>
+                    <th>Tier</th>
+                    <th>Top Signal</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-alerts-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Merchant Category Risk Exposure</h3>
+                <span class="card-sub">Average ensemble risk score by MCC segment</span>
+              </div>
+            </div>
+            <div id="chart-mcc" class="mcc-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Live Audit Trail</h3>
+                <span class="card-sub">Immutable scoring, analyst decisions &amp; system events</span>
+              </div>
+            </div>
+            <div id="audit-trail" class="audit-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Live Transaction Simulator -->
+      <section id="tab-simulator" class="tab-panel">
+        <div class="card scenario-bar">
+          <div class="card-header">
+            <div>
+              <h3>One-Click Attack &amp; Baseline Scenarios</h3>
+              <span class="card-sub">Load realistic FinTech vectors and observe real-time XAI scoring, Haversine speed &amp; MAD Z-score</span>
+            </div>
+          </div>
+          <div id="scenario-buttons" class="scenario-grid"></div>
+        </div>
+
+        <div class="grid-sim">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Transaction Telemetry Input</h3>
+                <span class="card-sub">Modify parameters or coordinates to stress-test ensemble signals</span>
+              </div>
+            </div>
+            <form id="sim-form" class="sim-form" novalidate>
+              <div class="form-row">
+                <label>
+                  <span>Customer Profile</span>
+                  <select id="sim-customer" required></select>
+                </label>
+                <label>
+                  <span>Amount (INR ₹)</span>
+                  <input type="number" id="sim-amount" step="0.01" min="1" value="2450" class="mono" required />
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>Merchant Name</span>
+                  <input type="text" id="sim-merchant" value="Nature's Basket Bandra" required />
+                </label>
+                <label>
+                  <span>Merchant Category (MCC)</span>
+                  <select id="sim-mcc"></select>
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>Payment Channel</span>
+                  <select id="sim-channel">
+                    <option value="POS_CHIP">POS Chip (Card Present)</option>
+                    <option value="POS_NFC">POS Tap / NFC</option>
+                    <option value="POS_SWIPE">POS Magstripe Swipe</option>
+                    <option value="UPI">UPI Instant</option>
+                    <option value="WEB_CNP" selected>Web / Card-Not-Present</option>
+                    <option value="NETBANKING">NetBanking / Wire</option>
+                    <option value="API_WIRE">API Wire Rail</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Time Since Previous Tx (min)</span>
+                  <input type="number" id="sim-offset-min" min="0" step="1" value="180" class="mono" />
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>Transaction Location Preset</span>
+                  <select id="sim-loc-preset"></select>
+                </label>
+                <label>
+                  <span>Local Hour (0–23)</span>
+                  <input type="number" id="sim-local-hour" min="0" max="23" value="14" class="mono" />
+                </label>
+              </div>
+              <div class="form-row-3">
+                <label>
+                  <span>City</span>
+                  <input type="text" id="sim-city" value="Mumbai" />
+                </label>
+                <label>
+                  <span>Country ISO</span>
+                  <input type="text" id="sim-country" value="IN" maxlength="3" class="mono" />
+                </label>
+                <label>
+                  <span>IP Origin ISO</span>
+                  <input type="text" id="sim-ip-country" value="IN" maxlength="3" class="mono" />
+                </label>
+              </div>
+              <div class="form-row-3">
+                <label>
+                  <span>Latitude</span>
+                  <input type="number" id="sim-lat" step="0.0001" value="19.0760" class="mono" />
+                </label>
+                <label>
+                  <span>Longitude</span>
+                  <input type="number" id="sim-lon" step="0.0001" value="72.8777" class="mono" />
+                </label>
+                <label>
+                  <span>Device ID</span>
+                  <input type="text" id="sim-device-id" value="DEV-MUM-IPH15" class="mono" />
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <label class="toggle"><input type="checkbox" id="sim-new-device" /><span>Unrecognized / New Device</span></label>
+                <label class="toggle"><input type="checkbox" id="sim-vpn" /><span>VPN / Proxy / Tor Node</span></label>
+                <label class="toggle"><input type="checkbox" id="sim-label-fraud" /><span>Ground-Truth Label: Fraud</span></label>
+              </div>
+
+              <div class="sim-actions">
+                <button type="button" class="btn btn-secondary" id="btn-preview-score">⚡ Preview XAI Score</button>
+                <button type="submit" class="btn btn-primary" id="btn-commit-tx">✓ Commit &amp; Persist Transaction</button>
+              </div>
+              <div id="sim-feedback" class="feedback-msg"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Real-Time XAI Verdict</h3>
+                <span class="card-sub">Point-by-point explainability &amp; Haversine geo-velocity readout</span>
+              </div>
+              <span id="sim-tier-pill" class="tier-badge tier-APPROVE">READY</span>
+            </div>
+
+            <div class="verdict-top">
+              <div id="sim-gauge" class="gauge-wrap"></div>
+              <div class="telemetry-grid" id="sim-telemetry"></div>
+            </div>
+
+            <div class="divider"></div>
+            <h4 class="section-mini">XAI Reason Code Contributions</h4>
+            <div id="sim-reasons" class="reason-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Investigation Queue -->
+      <section id="tab-queue" class="tab-panel">
+        <div class="card">
+          <div class="filter-bar">
+            <input type="search" id="q-search" placeholder="Search Tx ID, customer, merchant, city, or XAI reason…" class="search-input" />
+            <select id="q-tier">
+              <option value="ALL">All Tiers</option>
+              <option value="BLOCK">BLOCK (75–100)</option>
+              <option value="MANUAL_REVIEW">MANUAL REVIEW (55–74)</option>
+              <option value="STEP_UP_OTP">STEP-UP OTP (30–54)</option>
+              <option value="APPROVE">APPROVE (0–29)</option>
+            </select>
+            <select id="q-status">
+              <option value="ALL">All Statuses</option>
+              <option value="QUEUE">Active Queue (Flagged/Open)</option>
+              <option value="OPEN">Open Review</option>
+              <option value="ESCALATED">Escalated</option>
+              <option value="BLOCKED">Blocked</option>
+              <option value="APPROVED">Approved</option>
+              <option value="AUTO_APPROVED">Auto-Approved</option>
+              <option value="OTP_CHALLENGED">OTP Challenged</option>
+            </select>
+            <select id="q-label">
+              <option value="">All Labels</option>
+              <option value="1">Label: Fraud</option>
+              <option value="0">Label: Legit</option>
+            </select>
+            <span class="muted mono" id="q-count">0 txns</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tx ID</th>
+                  <th>Timestamp</th>
+                  <th>Customer</th>
+                  <th>Merchant &amp; Location</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Speed</th>
+                  <th class="num">Z-Score</th>
+                  <th class="num">Risk</th>
+                  <th>Tier</th>
+                  <th>Status</th>
+                  <th>Label</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="queue-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Model Threshold & ROC/AUC Lab -->
+      <section id="tab-lab" class="tab-panel">
+        <div class="card lab-controls">
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="lab-threshold">Decision Threshold Cutoff</label>
+              <span class="mono big-num" id="lab-threshold-val">55</span>
+            </div>
+            <input type="range" id="lab-threshold" min="0" max="100" step="1" value="55" />
+            <div class="slider-scale mono"><span>0 (Block All · Max Recall)</span><span>55 Default</span><span>100 (Approve All · Zero FP)</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <label for="lab-friction">False-Positive Friction Cost (₹ / Legit Tx Declined)</label>
+              <span class="mono big-num accent-amber" id="lab-friction-val">₹350</span>
+            </div>
+            <input type="range" id="lab-friction" min="50" max="2500" step="50" value="350" />
+            <div class="slider-scale mono"><span>₹50</span><span>₹350 Baseline</span><span>₹2,500 Premium Card</span></div>
+          </div>
+
+          <div class="lab-quick">
+            <button class="btn btn-primary" id="btn-optimal-f1">Snap to Optimal F1</button>
+            <button class="btn btn-secondary" id="btn-optimal-net">Snap to Max Savings</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="lab-metrics"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>ROC Curve &amp; Exact AUC (Trapezoidal Rule)</h3>
+                <span class="card-sub">Receiver Operating Characteristic sweeping all thresholds 100 → 0</span>
+              </div>
+              <span class="mono auc-badge" id="lab-auc-badge">AUC —</span>
+            </div>
+            <div id="chart-roc" class="chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Score Separation Histogram</h3>
+                <span class="card-sub">Fraud vs. legitimate score overlap relative to active threshold line</span>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot dot-emerald"></i>Legit</span>
+                <span><i class="dot dot-rose"></i>Fraud</span>
+              </div>
+            </div>
+            <div id="chart-histogram" class="chart-wrap"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Live 2×2 Confusion Matrix</h3>
+                <span class="card-sub">Evaluated on labeled SQLite transaction corpus</span>
+              </div>
+            </div>
+            <div id="confusion-matrix" class="cm-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Business Economics: Fraud Saved vs. Friction Cost</h3>
+                <span class="card-sub">Operational ROI impact at active threshold</span>
+              </div>
+            </div>
+            <div id="financial-impact" class="econ-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Customer Risk Profiles -->
+      <section id="tab-customers" class="tab-panel">
+        <div class="customer-grid" id="customer-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Transaction Inspection & Analyst Review Modal -->
+  <div id="tx-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-close-bg"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title" class="mono">Transaction Detail</h3>
+          <span id="modal-subtitle" class="card-sub"></span>
+        </div>
+        <button class="icon-btn" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer">
+        <div class="modal-note-wrap">
+          <input type="text" id="review-notes" placeholder="Analyst investigation note (saved to audit trail)…" />
+        </div>
+        <div class="modal-btns">
+          <button class="btn btn-danger-outline" id="btn-delete-tx">Delete</button>
+          <button class="btn btn-amber" id="btn-escalate-tx">Escalate</button>
+          <button class="btn btn-success" id="btn-approve-tx">Approve (Legit)</button>
+          <button class="btn btn-danger" id="btn-block-tx">Block (Fraud)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
