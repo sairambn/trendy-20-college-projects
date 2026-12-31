@@ -1,15 +1,18 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>DisasterAlert Net — Dijkstra Evacuation Router</title><link rel="stylesheet" href="styles.css"/></head>
-<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#450A0A" stroke="#F87171" stroke-width="2"/><path d="M18 8l11 19H7L18 8z" stroke="#FCA5A5" stroke-width="2" fill="none"/><path d="M18 15v5M18 23h.01" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/></svg><div><h1>DisasterAlert Net</h1><p>Multi-Hazard Risk Engine · Dijkstra Safe-Path Evacuation Routing</p></div></div><span id="alertBadge" class="badge">Calculating...</span></header>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#450A0A" stroke="#F87171" stroke-width="2"/><path d="M18 8l11 19H7L18 8z" stroke="#FCA5A5" stroke-width="2" fill="none"/><path d="M18 15v5M18 23h.01" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round"/></svg><div><h1>DisasterAlert Net</h1><p>Multi-Hazard Risk Engine · Dijkstra Safe-Path Evacuation Routing</p></div></div><div class="acts"><span id="alertBadge" class="badge">Calculating...</span><a href="/api/export/csv" class="btn ghost">Export CSV</a><button onclick="window.print()" class="btn ghost">Print Plan</button></div></header>
 <main class="wrap"><div class="grid2">
 <section class="card"><h3>Evacuation Safe-Path Controls</h3>
+<div class="presets"><button class="chip" id="prFlood">Flood Surge</button><button class="chip" id="prCyc">Cyclone Alert</button><button class="chip" id="prQuake">Quake Drill</button></div>
+<label>Alert Title <input id="tIn" value="Coastal Flood Evacuation"/></label>
 <label>Start Zone <select id="startSel"></select></label>
 <label>Target Shelter <select id="goalSel"></select></label>
 <label>Active Hazard to Avoid <select id="hzSel"><option value="flood">Severe Flood</option><option value="cyclone">Cyclone Wind</option><option value="quake">Seismic Damage</option></select></label>
-<button id="routeBtn" class="btn primary">Compute Safest Dijkstra Route</button>
-<h3 style="margin-top:18px">Live Hazard Telemetry</h3>
+<div class="btnrow"><button id="routeBtn" class="btn primary">Compute Safe Route</button><button id="saveBtn" class="btn sec">Log Alert</button></div>
+<h3 style="margin-top:16px">Live Hazard Telemetry</h3>
 <label>Rainfall (mm): <b id="lr">120</b> <input id="rain" type="range" min="0" max="250" value="120"/></label>
 <label>River Level (%): <b id="lv">78</b> <input id="river" type="range" min="0" max="100" value="78"/></label>
 <label>Wind (km/h): <b id="lw">90</b> <input id="wind" type="range" min="0" max="180" value="90"/></label>
 <label>Seismic Mag: <b id="ls">3.1</b> <input id="seis" type="range" min="1" max="8" step="0.1" value="3.1"/></label>
 <div id="riskOut" class="box"></div></section>
-<section class="card"><h3>Interactive Evacuation Network Map (SVG)</h3><div id="mapBox"></div><p id="pathOut" class="box"></p></section></div></main><script src="app.js"></script></body></html>
+<section class="card"><h3>Interactive Evacuation Network Map (SVG)</h3><div id="mapBox"></div><p id="pathOut" class="box"></p></section></div>
+<section class="card" style="margin-top:20px"><h3>Saved Evacuation Dispatch Log (SQLite)</h3><table><thead><tr><th>Title</th><th>Hazard</th><th>Level</th><th>Risk</th><th>Safe Route</th><th>Cost</th><th></th></tr></thead><tbody id="alertRows"></tbody></table></section></main><script src="app.js"></script></body></html>

@@ -1,10 +1,16 @@
 """HTTP server for RouteOpt SmartCity (port 8109)."""
 from __future__ import annotations
-import argparse, json, mimetypes, os
+import argparse, csv, io, json, mimetypes, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from app import db, engine
 STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
+
+
+def _csv_safe(v):
+    if isinstance(v, (int, float)): return v
+    s = "" if v is None else str(v)
+    return "'" + s if s.startswith(("=", "+", "-", "@", "\t", "\r")) else s
 
 def make_handler(db_path):
     class H(BaseHTTPRequestHandler):
@@ -19,6 +25,15 @@ def make_handler(db_path):
             self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
         def do_GET(self):
             p = urlparse(self.path).path
+            if p == "/api/export/csv":
+                rows = db.list_stops(db_path)
+                cols = ["id","name","x","y","demand_kg","stop_type"]
+                buf = io.StringIO(); w = csv.writer(buf); w.writerow(cols)
+                for r in rows: w.writerow([_csv_safe(r.get(k)) for k in cols])
+                data = buf.getvalue().encode("utf-8")
+                self.send_response(200); self.send_header("Content-Type","text/csv; charset=utf-8")
+                self.send_header("Content-Disposition",'attachment; filename="routeopt_stops.csv"')
+                self.send_header("Content-Length",str(len(data))); self.end_headers(); return self.wfile.write(data)
             if p == "/api/health": return self._json(200, {"status":"ok","service":"RouteOpt SmartCity"})
             if p == "/api/optimize": return self._json(200, engine.optimize_dispatch(db.list_stops(db_path)))
             if p == "/api/stops": return self._json(200, {"stops": db.list_stops(db_path)})

@@ -8,3 +8,5 @@
 .sliders{display:grid;gap:12px}.sliders label{display:flex;flex-direction:column;gap:4px;font-size:.86rem}select{background:#090F1A;color:#fff;border:1px solid var(--border);padding:8px;border-radius:8px}
 .btns{display:flex;gap:10px}.btn{padding:10px 14px;border:none;border-radius:8px;font-weight:700;cursor:pointer}.btn.primary{background:var(--ok);color:#052E16}.btn.sec{background:var(--sky);color:#082F49}
 table{width:100%;border-collapse:collapse;font-size:.84rem}th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:.75rem;text-transform:uppercase}
+
+@media print{.btn,button,.tabs,.presets{display:none!important}body{background:#fff!important;color:#000!important}.card,.kpi{background:#fff!important;color:#000!important;border-color:#ccc!important}}

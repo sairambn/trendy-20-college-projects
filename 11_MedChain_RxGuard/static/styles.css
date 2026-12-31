@@ -9,3 +9,5 @@ input{padding:9px;border:1px solid var(--border);border-radius:8px;font-size:.9r
 .score-box{padding:12px;border-radius:10px;background:#F0FDFA;border:1px solid #99F6E4;font-weight:700;margin:10px 0}
 .alerts{display:grid;gap:8px}.al{padding:10px;border-radius:8px;border-left:4px solid var(--warn);background:#FFFBEB;font-size:.85rem}.al.CONTRAINDICATED,.al.MAJOR{border-color:var(--bad);background:#FEF2F2;color:#7F1D1D}
 table{width:100%;border-collapse:collapse;font-size:.87rem}th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:.76rem;text-transform:uppercase}
+
+@media print{.btn,button,.tabs,.presets{display:none!important}body{background:#fff!important;color:#000!important}.card,.kpi{background:#fff!important;color:#000!important;border-color:#ccc!important}}

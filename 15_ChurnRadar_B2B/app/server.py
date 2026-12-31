@@ -1,10 +1,16 @@
 """HTTP server for ChurnRadar B2B (port 8115)."""
 from __future__ import annotations
-import argparse, json, mimetypes, os
+import argparse, csv, io, json, mimetypes, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from app import db
 STATIC_DIR=os.path.join(os.path.dirname(os.path.dirname(__file__)),"static")
+
+def _csv_safe(v):
+    if isinstance(v, (int, float)): return v
+    s = "" if v is None else str(v)
+    return "'" + s if s.startswith(("=", "+", "-", "@", "\t", "\r")) else s
+
 def make_handler(db_path):
     class H(BaseHTTPRequestHandler):
         def end_headers(self):
@@ -17,6 +23,15 @@ def make_handler(db_path):
             b=json.dumps(d).encode(); self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
         def do_GET(self):
             p=urlparse(self.path).path
+            if p == "/api/export/csv":
+                rows = db.dashboard(db_path)["accounts"]
+                cols = ["name","mrr_inr","usage_drop_pct","support_tickets_30d","nps","churn_prob_pct","health_score","tier","arr_at_risk_inr"]
+                buf = io.StringIO(); w = csv.writer(buf); w.writerow(cols)
+                for r in rows: w.writerow([_csv_safe(r.get(k)) for k in cols])
+                data = buf.getvalue().encode("utf-8")
+                self.send_response(200); self.send_header("Content-Type","text/csv; charset=utf-8")
+                self.send_header("Content-Disposition",'attachment; filename="churnradar_accounts.csv"')
+                self.send_header("Content-Length",str(len(data))); self.end_headers(); return self.wfile.write(data)
             if p=="/api/health": return self._json(200,{"status":"ok","service":"ChurnRadar B2B"})
             if p=="/api/dashboard": return self._json(200,db.dashboard(db_path))
             rel="index.html" if p in ("/","") else p.lstrip("/")

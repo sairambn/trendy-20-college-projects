@@ -10,3 +10,5 @@
 .form{display:grid;gap:8px}input{padding:9px;border:1px solid var(--border);border-radius:8px}
 table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
 .bar{height:8px;background:#E2E8F0;border-radius:99px;overflow:hidden;width:100px;display:inline-block}.bar>i{display:block;height:100%;background:var(--ind)}
+
+@media print{.btn,button,.tabs,.presets{display:none!important}body{background:#fff!important;color:#000!important}.card,.kpi{background:#fff!important;color:#000!important;border-color:#ccc!important}}

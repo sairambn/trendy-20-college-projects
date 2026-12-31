@@ -7,3 +7,5 @@
 table{width:100%;border-collapse:collapse;font-size:.86rem}th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}
 .CRITICAL{color:#FDA4AF;font-weight:700}.AT_RISK{color:#FCD34D;font-weight:700}.HEALTHY{color:#6EE7B7;font-weight:700}
 .heat{text-align:center;font-weight:700;border-radius:6px;color:#0F172A}
+
+@media print{.btn,button,.tabs,.presets{display:none!important}body{background:#fff!important;color:#000!important}.card,.kpi{background:#fff!important;color:#000!important;border-color:#ccc!important}}

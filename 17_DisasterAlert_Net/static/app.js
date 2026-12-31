@@ -14,11 +14,20 @@ async function route(){
   mapBox.innerHTML=`<svg viewBox="0 0 580 370" width="100%">${lines}${pts}</svg>`;
   pathOut.innerHTML=`Safest Path: <b>${d.path.join(' → ')}</b> · Risk-Adjusted Cost: <b>${d.risk_cost}</b> (Avoiding <code>${esc(d.avoided_hazard)}</code> corridors in dashed red)`;
 }
+async function loadAlerts(){
+  const d=await api('/api/alerts');
+  alertRows.innerHTML=d.alerts.map(a=>`<tr><td><b>${esc(a.title)}</b></td><td>${esc(a.avoid_hazard)}</td><td>${esc(a.level)}</td><td>${a.composite_risk}</td><td><code>${esc(a.route_path)}</code></td><td>${a.risk_cost}</td><td><button class="btn del" data-del="${a.id}">Del</button></td></tr>`).join('');
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api(`/api/alerts/${b.dataset.del}`,{method:'DELETE'});loadAlerts();});
+}
+prFlood.onclick=()=>{tIn.value='Severe Flood Surge';hzSel.value='flood';rain.value=190;river.value=92;wind.value=55;seis.value=2.0;calcRisk();route();};
+prCyc.onclick=()=>{tIn.value='Cyclone Landfall Alert';hzSel.value='cyclone';rain.value=140;river.value=70;wind.value=150;seis.value=2.1;calcRisk();route();};
+prQuake.onclick=()=>{tIn.value='Major Seismic Tremor';hzSel.value='quake';rain.value=15;river.value=30;wind.value=25;seis.value=6.4;calcRisk();route();};
 (async()=>{
   const meta=await api('/api/nodes');
   const opts=Object.entries(meta.nodes).map(([k,v])=>`<option value="${k}">${k} — ${esc(v[2])}</option>`).join('');
   startSel.innerHTML=opts; goalSel.innerHTML=opts; startSel.value='Z1'; goalSel.value='Z10';
   ['rain','river','wind','seis'].forEach(id=>document.getElementById(id).oninput=calcRisk);
   routeBtn.onclick=route; hzSel.onchange=route;
-  calcRisk(); route();
+  saveBtn.onclick=async()=>{await api('/api/alerts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:tIn.value,start:startSel.value,goal:goalSel.value,avoid:hzSel.value,rainfall_mm:+rain.value,river_pct:+river.value,wind_kmh:+wind.value,seismic_mag:+seis.value})});loadAlerts();};
+  calcRisk(); route(); loadAlerts();
 })();

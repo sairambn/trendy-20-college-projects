@@ -1,11 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>FoodGuard Fresh — Cold-Chain & Menu Engineering</title><link rel="stylesheet" href="styles.css"/></head>
-<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/><path d="M18 9c4 0 8 4 8 9s-4 9-8 9-8-4-8-9 4-9 8-9z" fill="#EA580C" opacity=".85"/><path d="M18 14v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><h1>FoodGuard Fresh</h1><p>Q₁₀ Cold-Chain Spoilage Predictor · Restaurant Menu Engineering Matrix</p></div></div></header>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#FFF7ED" stroke="#C2410C" stroke-width="2"/><path d="M18 9c4 0 8 4 8 9s-4 9-8 9-8-4-8-9 4-9 8-9z" fill="#EA580C" opacity=".85"/><path d="M18 14v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div><h1>FoodGuard Fresh</h1><p>Q₁₀ Cold-Chain Spoilage Predictor · Restaurant Menu Engineering Matrix</p></div></div><div class="acts"><a href="/api/export/csv" class="btn ghost">Export CSV</a><button onclick="window.print()" class="btn ghost">Print Report</button></div></header>
 <main class="wrap"><div class="grid2">
 <section class="card"><h3>Cold-Chain Q₁₀ Shelf-Life Predictor</h3>
+<div class="presets"><button class="chip" id="prCold">Optimal 4°C</button><button class="chip" id="prHot">Reefer Failure 18°C</button></div>
+<label>Batch Name <input id="bnIn" value="Morning Dairy Lot #D-201"/></label>
 <label>Food Batch <select id="itemSel"></select></label>
 <label>Storage Temp (°C): <b id="lt">8°C</b> <input id="tempIn" type="range" min="0" max="25" value="8"/></label>
 <label>Hours in Transit: <b id="lh">36 h</b> <input id="hrsIn" type="range" min="0" max="168" value="36"/></label>
 <label>Humidity (%): <b id="lm">78%</b> <input id="humIn" type="range" min="40" max="98" value="78"/></label>
-<div id="spoilOut" class="box"></div></section>
+<div id="spoilOut" class="box"></div><button id="saveBtn" class="btn primary" style="margin-top:10px;width:100%">Log Batch to FIFO Monitor</button></section>
 <section class="card"><h3>Menu Engineering Matrix (Profitability vs Popularity)</h3><div id="matrixChart"></div></section></div>
+<section class="card"><h3>FIFO Cold-Chain Batch Monitor (SQLite, Sorted by Urgency)</h3><table><thead><tr><th>Batch</th><th>Item</th><th>Temp / Hum</th><th>Hours</th><th>Freshness</th><th>Remaining</th><th>Status</th><th></th></tr></thead><tbody id="batchRows"></tbody></table></section>
 <section class="card"><h3>Dish Margin &amp; Quadrant Report</h3><table><thead><tr><th>Dish</th><th>Cost</th><th>Price</th><th>Food Cost %</th><th>Margin</th><th>Sold</th><th>Quadrant</th></tr></thead><tbody id="dishRows"></tbody></table></section></main><script src="app.js"></script></body></html>

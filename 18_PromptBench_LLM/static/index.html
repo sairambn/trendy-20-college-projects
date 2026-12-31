@@ -1,10 +1,13 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>PromptBench LLM — Eval & Hallucination Studio</title><link rel="stylesheet" href="styles.css"/></head>
-<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#1E1B4B" stroke="#A78BFA" stroke-width="2"/><path d="M11 13l6 5-6 5M19 23h7" stroke="#C4B5FD" stroke-width="2.4" stroke-linecap="round"/></svg><div><h1>PromptBench LLM</h1><p>GenAI Evaluation Rubric · ROUGE-1 F1 · Groundedness &amp; Token Cost Profiler</p></div></div></header>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#1E1B4B" stroke="#A78BFA" stroke-width="2"/><path d="M11 13l6 5-6 5M19 23h7" stroke="#C4B5FD" stroke-width="2.4" stroke-linecap="round"/></svg><div><h1>PromptBench LLM</h1><p>GenAI Evaluation Rubric · ROUGE-1 F1 · Groundedness &amp; Token Cost Profiler</p></div></div><div class="acts"><a href="/api/export/csv" class="btn ghost">Export CSV</a><button onclick="window.print()" class="btn ghost">Print Report</button></div></header>
 <main class="wrap"><div class="grid2">
 <section class="card"><h3>Prompt Evaluation Inputs</h3>
+<div class="presets"><button class="chip" id="prGood">Grounded RAG</button><button class="chip" id="prBad">Hallucinated</button></div>
+<label>Run Name <input id="nmIn" value="Solar ROI RAG v2"/></label>
 <label>System / User Prompt <textarea id="pIn" rows="2">Answer strictly from the provided RAG context in one concise sentence.</textarea></label>
 <label>Source RAG Context <textarea id="cIn" rows="3">Our solar microgrid achieved 22.4% IRR and reduced peak evening grid draw by 38% across Chennai campus rooftops in 2026.</textarea></label>
 <label>Candidate LLM Output <textarea id="rIn" rows="3">The Chennai solar microgrid reached 22.4% IRR and cut peak evening draw by 38% in 2026.</textarea></label>
 <label>Golden Expected Answer <textarea id="eIn" rows="2">The solar microgrid achieved 22.4% IRR and reduced peak evening draw by 38% in 2026.</textarea></label>
-<button id="evalBtn" class="btn primary">Evaluate Quality &amp; Cost</button></section>
-<section class="card"><h3>Evaluation Scorecard</h3><div id="metrics" class="kpis"></div><h3>Cost per 1,000 Calls (USD)</h3><table><thead><tr><th>Model Tier</th><th>Cost / 1K</th></tr></thead><tbody id="costRows"></tbody></table></section></div></main><script src="app.js"></script></body></html>
+<div class="btnrow"><button id="evalBtn" class="btn primary">Evaluate Quality &amp; Cost</button><button id="saveBtn" class="btn sec">Save Run</button></div></section>
+<section class="card"><h3>Evaluation Scorecard</h3><div id="metrics" class="kpis"></div><h3>Cost per 1,000 Calls (USD)</h3><table><thead><tr><th>Model Tier</th><th>Cost / 1K</th></tr></thead><tbody id="costRows"></tbody></table></section></div>
+<section class="card" style="margin-top:20px"><h3>Saved Regression Evaluation Runs (SQLite)</h3><table><thead><tr><th>Run Name</th><th>Rubric</th><th>ROUGE-1 F1</th><th>Grounded</th><th>Hallucination</th><th>Tokens</th><th></th></tr></thead><tbody id="evalRows"></tbody></table></section></main><script src="app.js"></script></body></html>

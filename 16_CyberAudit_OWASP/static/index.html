@@ -1,19 +1,22 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>CyberAudit OWASP — SAST & CVSS 3.1 Workbench</title><link rel="stylesheet" href="styles.css"/></head>
-<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#0D1117" stroke="#22D3EE" stroke-width="2"/><path d="M18 7l10 4v7c0 6-4 10-10 12-6-2-10-6-10-12v-7l10-4z" stroke="#22D3EE" stroke-width="2" fill="none"/></svg><div><h1>CyberAudit OWASP</h1><p>Static Source-Code SAST Scanner · Entropy Secret Finder · CVSS v3.1 Calculator</p></div></div></header>
+<body><header class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#0D1117" stroke="#22D3EE" stroke-width="2"/><path d="M18 7l10 4v7c0 6-4 10-10 12-6-2-10-6-10-12v-7l10-4z" stroke="#22D3EE" stroke-width="2" fill="none"/></svg><div><h1>CyberAudit OWASP</h1><p>Static Source-Code SAST Scanner · Entropy Secret Finder · CVSS v3.1 Calculator</p></div></div><div class="actions"><a href="/api/export/csv" class="btn ghost">Export CSV</a><button onclick="window.print()" class="btn ghost">Print Report</button></div></header>
 <main class="wrap"><div class="grid2">
 <section class="card"><h3>Paste Source Code to Audit</h3>
-<textarea id="codeIn" rows="13">import os, hashlib, sqlite3
+<div class="presets"><button class="chip" id="pVuln">SQLi + Secret</button><button class="chip" id="pXss">XSS Snippet</button><button class="chip" id="pSafe">Safe Code</button></div>
+<input id="lblIn" value="Auth Login Handler Audit" placeholder="Scan Label" style="margin-bottom:8px"/>
+<textarea id="codeIn" rows="11">import os, hashlib, sqlite3
 API_KEY = "sk-live-9f8e7d6c5b4a3z2y1x0w9v8u"
 def login(user, pw):
     h = hashlib.md5(pw.encode()).hexdigest()
     cursor.execute(f"SELECT * FROM users WHERE name='{user}'")
     os.system("echo " + user)
     return eval(user)</textarea>
-<button id="scanBtn" class="btn primary" style="margin-top:10px">Run SAST Security Audit</button></section>
+<div class="btnrow"><button id="scanBtn" class="btn primary">Run SAST Audit</button><button id="saveBtn" class="btn sec">Save to Ledger</button></div></section>
 <section class="card"><h3>Security Grade &amp; Findings</h3><div id="sumBox" class="sum"></div><div id="findBox" class="finds"></div>
 <h3 style="margin-top:18px">CVSS v3.1 Base Score Calculator</h3>
 <div class="cvss"><label>AV <select id="av"><option value="0.85">Network (0.85)</option><option value="0.62">Adjacent (0.62)</option><option value="0.55">Local (0.55)</option></select></label>
 <label>AC <select id="ac"><option value="0.77">Low (0.77)</option><option value="0.44">High (0.44)</option></select></label>
 <label>PR <select id="pr"><option value="0.85">None (0.85)</option><option value="0.62">Low (0.62)</option></select></label>
 <label>Impact C/I/A <select id="imp"><option value="0.56">High (0.56)</option><option value="0.22">Low (0.22)</option></select></label></div>
-<div id="cvssOut" class="sum" style="margin-top:10px"></div></section></div></main><script src="app.js"></script></body></html>
+<div id="cvssOut" class="sum" style="margin-top:10px"></div></section></div>
+<section class="card" style="margin-top:20px"><h3>Saved SAST Audit History (SQLite)</h3><table><thead><tr><th>Label</th><th>Lines</th><th>Findings</th><th>Score</th><th>Grade</th><th>Date</th><th></th></tr></thead><tbody id="histRows"></tbody></table></section></main><script src="app.js"></script></body></html>

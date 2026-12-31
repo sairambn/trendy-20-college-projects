@@ -13,3 +13,5 @@ input,select{padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;font-si
 .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pill{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px}.pill small{display:block;color:#92400E;font-size:.75rem}.pill b{font-size:1rem}
 .chart{width:100%;min-height:190px;margin-bottom:14px}
 .twrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:10px;border-bottom:1px solid var(--border);text-align:left}th{color:var(--muted);font-size:.78rem;text-transform:uppercase}
+
+@media print{.btn,button,.tabs,.presets{display:none!important}body{background:#fff!important;color:#000!important}.card,.kpi{background:#fff!important;color:#000!important;border-color:#ccc!important}}
