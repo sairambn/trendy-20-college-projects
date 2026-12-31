@@ -29,6 +29,11 @@ function updateShortlistBar(){
   shortlistBar.classList.remove('hidden');
 }
 
+const LAB_MAP={'01':'triage','02':'phish','03':'agri','04':'fraud','05':'resume','06':'chain','07':'solar','08':'carbon','09':'route','10':'traffic','11':'med','12':'legal','13':'sm2','14':'stock','15':'churn','16':'cvss','17':'disaster','18':'prompt','19':'fair','20':'q10'};
+function activateLab(kind){
+  document.querySelectorAll('.ltab').forEach(x=>x.classList.toggle('active',x.dataset.lab===kind));
+  renderLab(kind);
+}
 function updateRev(){
   const p=+rngPrice.value, v=+rngVol.value, up=+rngUp.value/100;
   lblPrice.textContent=`₹${p.toLocaleString('en-IN')}`;
@@ -57,11 +62,16 @@ function renderGrid(){
       <div class="algo"><b>Core Engine:</b> ${esc(p.algo)}</div>
       <div class="meta-row"><span>${esc(p.depts)}</span><span class="pass">✓ 10/10 QA</span></div>
       <div class="p-actions">
+        <button class="btn secondary sm" data-try="${p.id}">Try Live</button>
         <button class="btn primary sm" data-open="${p.id}">Viva &amp; Run</button>
-        <button class="btn ghost sm ${saved?'saved':''}" data-save="${p.id}">${saved?'✓ Saved':'+ Shortlist'}</button>
-        <a class="btn ghost sm" href="${REPO}${esc(p.folder)}" target="_blank" rel="noopener">Source ↗</a>
+        <button class="btn ghost sm ${saved?'saved':''}" data-save="${p.id}">${saved?'✓ Saved':'+ Save'}</button>
+        <a class="btn ghost sm" href="${REPO}${esc(p.folder)}" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </article>`;}).join(''):`<div class="empty">No projects match "<b>${esc(q)}</b>". Clear search to view all 20.</div>`;
+  document.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{
+    const kind=LAB_MAP[b.dataset.try];
+    if(kind){activateLab(kind);document.getElementById('lab').scrollIntoView({behavior:'smooth'});}
+  });
   document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.save;
     if(SHORTLIST.has(id))SHORTLIST.delete(id); else SHORTLIST.add(id);
@@ -169,6 +179,51 @@ function renderLab(kind){
     labBody.innerHTML=`<div class="lab-grid"><label>Group A Selection Rate (%)<input id="rA" type="number" value="42"/></label><label>Group B Selection Rate (%)<input id="rB" type="number" value="28"/></label></div><div id="lRes" class="lab-res"></div>`;
     const go=()=>{const hi=Math.max(+rA.value,+rB.value,1), lo=Math.min(+rA.value,+rB.value), ratio=lo/hi; lRes.innerHTML=`EEOC 4/5ths Disparate-Impact Ratio: <b>${ratio.toFixed(2)}</b> → <b>${ratio>=0.8?'FAIR (PASSES 4/5ths)':'BIAS ALERT (< 0.80)'}</b>`;};
     rA.oninput=go; rB.oninput=go; go();
+  } else if(kind==='carbon'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Monthly Electricity (kWh)<input id="cbElec" type="number" value="4200"/></label><label>Diesel Fuel (L/month)<input id="cbDies" type="number" value="280"/></label><label>Business Flights (km/yr)<input id="cbFlt" type="number" value="18000"/></label><label>Solar Switch (%)<input id="cbSol" type="number" min="0" max="100" value="60"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{
+      const s2=(+cbElec.value*12*0.82)/1000, s1=(+cbDies.value*12*2.68)/1000, s3=(+cbFlt.value*0.21)/1000;
+      const tot=s1+s2+s3, abated=s2*(+cbSol.value/100);
+      lRes.innerHTML=`<b>Total Footprint: ${tot.toFixed(2)} tCO₂e/yr</b> (S1 ${s1.toFixed(1)} · S2 ${s2.toFixed(1)} · S3 ${s3.toFixed(1)})<br>After ${+cbSol.value}% Solar PPA: <b>${(tot-abated).toFixed(2)} tCO₂e/yr</b> (-${abated.toFixed(2)} t saved, ≈${Math.round(abated*46)} trees)`;
+    };
+    ['cbElec','cbDies','cbFlt','cbSol'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='route'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Naive Route Distance (km)<input id="rtN" type="number" value="78"/></label><label>2-opt Optimized (km)<input id="rtO" type="number" value="54"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const saved=Math.max(0,+rtN.value-+rtO.value), pct=(saved/Math.max(+rtN.value,1)*100).toFixed(1), fuel=saved/6.5, co2=fuel*2.68; lRes.innerHTML=`Saved: <b>${saved.toFixed(1)} km (${pct}%)</b> · Fuel: <b>${fuel.toFixed(1)} L (₹${Math.round(fuel*94)})</b> · CO₂ Cut: <b>${co2.toFixed(1)} kg/trip</b>`;};
+    rtN.oninput=go; rtO.oninput=go; go();
+  } else if(kind==='traffic'){
+    labBody.innerHTML=`<div class="lab-grid"><label>NS Critical Flow (vph)<input id="tfNs" type="number" value="820"/></label><label>EW Critical Flow (vph)<input id="tfEw" type="number" value="340"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const yns=+tfNs.value/1800, yew=+tfEw.value/1800, Y=Math.min(0.88,yns+yew), C=Math.max(40,Math.min(140,(1.5*8+5)/(1-Y))), gns=(C-8)*(yns/Math.max(yns+yew,0.01)), gew=(C-8)-gns; lRes.innerHTML=`Webster Optimal Cycle: <b>${C.toFixed(1)} s</b> · NS Green: <b>${gns.toFixed(1)} s</b> · EW Green: <b>${gew.toFixed(1)} s</b> (Saturation Y=${Y.toFixed(2)})`;};
+    tfNs.oninput=go; tfEw.oninput=go; go();
+  } else if(kind==='med'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Drug Pair Preset<select id="mdSel"><option value="warfarin+aspirin">Warfarin + Aspirin (MAJOR)</option><option value="simvastatin+clarithromycin">Simvastatin + Clarithromycin (CONTRAINDICATED)</option><option value="clopidogrel+omeprazole">Clopidogrel + Omeprazole (MAJOR)</option><option value="paracetamol+pantoprazole">Paracetamol + Pantoprazole (SAFE)</option></select></label><label>Patient eGFR (mL/min)<input id="mdGfr" type="number" value="60"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const info={'warfarin+aspirin':['HIGH_RISK (72/100)','Severe GI & systemic bleeding risk.'],'simvastatin+clarithromycin':['UNSAFE (55/100)','Rhabdomyolysis via CYP3A4 blockade.'],'clopidogrel+omeprazole':['HIGH_RISK (72/100)','CYP2C19 blocks activation; switch to pantoprazole.'],'paracetamol+pantoprazole':['SAFE (100/100)','No hazardous interaction detected.']};
+    const go=()=>{const [st,msg]=info[mdSel.value]; const rn=+mdGfr.value<30?' · Renal Alert: avoid Metformin!':''; lRes.innerHTML=`Status: <b>${st}</b> — ${msg}${rn}`;};
+    mdSel.onchange=go; mdGfr.oninput=go; go();
+  } else if(kind==='legal'){
+    labBody.innerHTML=`<label>Contract Snippet</label><input id="lgIn" value="Client agrees to unlimited liability, auto-renew terms, and shall not compete for 24 months."/><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const t=lgIn.value, f=[]; let sc=0; if(/unlimited liability/i.test(t)){sc+=28;f.push('Uncapped Liability (+28)');} if(/auto-?renew|automatically renew/i.test(t)){sc+=14;f.push('Auto-Renewal (+14)');} if(/non-compete|shall not compete/i.test(t)){sc+=20;f.push('Non-Compete (+20)');} if(/indemnif/i.test(t)){sc+=22;f.push('Broad Indemnity (+22)');} if(/confidential|nda/i.test(t)){sc=Math.max(0,sc-6);f.push('NDA Protection (-6)');} lRes.innerHTML=`Contract Risk: <b>${Math.min(100,sc)}/100</b> — ${f.join(' · ')||'Low risk baseline.'}`;};
+    lgIn.oninput=go; go();
+  } else if(kind==='sm2'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Previous Interval (days)<input id="smIv" type="number" value="6"/></label><label>Ease Factor (EF)<input id="smEf" type="number" step="0.1" value="2.5"/></label><label>Recall Quality (0–5)<select id="smQ"><option value="5">5 — Easy</option><option value="4" selected>4 — Good</option><option value="3">3 — Hard</option><option value="1">1 — Forgot</option></select></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const q=+smQ.value, ef=+smEf.value, iv=q<3?1:Math.max(1,Math.round(+smIv.value*ef)), nef=Math.max(1.3,+(ef+(0.1-(5-q)*(0.08+(5-q)*0.02))).toFixed(2)); lRes.innerHTML=`Next Review: <b>${iv} day(s)</b> · Updated Ease Factor: <b>${nef}</b> (${q<3?'Reset to Day 1':'Mastery Reinforced'})`;};
+    ['smIv','smEf','smQ'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='stock'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Annual Demand (units)<input id="stD" type="number" value="4200"/></label><label>Order Cost (₹)<input id="stS" type="number" value="1200"/></label><label>Holding Cost (₹/unit/yr)<input id="stH" type="number" value="180"/></label><label>Lead Time (days)<input id="stL" type="number" value="10"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const eoq=Math.sqrt(2*+stD.value*+stS.value/Math.max(+stH.value,1)), dd=+stD.value/365, ss=1.65*(dd*0.2)*Math.sqrt(+stL.value), rop=dd*+stL.value+ss; lRes.innerHTML=`EOQ: <b>${eoq.toFixed(1)} units</b> · 95% Safety Stock: <b>${ss.toFixed(1)}</b> · Reorder Point (ROP): <b>${rop.toFixed(1)} units</b>`;};
+    ['stD','stS','stH','stL'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='churn'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Usage Drop (%)<input id="chU" type="number" value="55"/></label><label>Support Tickets (30d)<input id="chT" type="number" value="5"/></label><label>NPS (0–10)<input id="chN" type="number" min="0" max="10" value="3"/></label><label>MRR (₹)<input id="chM" type="number" value="65000"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const z=-2.2+0.045*+chU.value+0.28*+chT.value-0.26*(+chN.value-5)+0.7, p=1/(1+Math.exp(-z)), tier=p>=0.7?'CRITICAL':p>=0.42?'AT_RISK':'HEALTHY'; lRes.innerHTML=`Churn Probability: <b>${(p*100).toFixed(1)}% (${tier})</b> · ARR at Risk: <b>₹${Math.round(+chM.value*12*p).toLocaleString('en-IN')}</b>`;};
+    ['chU','chT','chN','chM'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='disaster'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Rainfall (mm)<input id="dsR" type="number" value="150"/></label><label>River Level (%)<input id="dsV" type="number" value="82"/></label><label>Wind (km/h)<input id="dsW" type="number" value="105"/></label><label>Seismic Mag<input id="dsS" type="number" step="0.1" value="3.2"/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const fl=Math.min(100,+dsR.value*0.42+ +dsV.value*0.58), cy=Math.min(100,Math.max(0,(+dsW.value-30)*0.95)), qk=Math.min(100,Math.max(0,(+dsS.value-2)*18)), comp=0.45*fl+0.30*cy+0.25*qk, lv=comp>=65?'RED_EVACUATE':comp>=42?'ORANGE_ALERT':'YELLOW_WATCH'; lRes.innerHTML=`Composite Risk: <b>${comp.toFixed(1)}/100 (${lv})</b> · Safe Route: <b>Z1 → Z3 → Z6 → Z9 → Z10</b>`;};
+    ['dsR','dsV','dsW','dsS'].forEach(id=>document.getElementById(id).oninput=go); go();
+  } else if(kind==='prompt'){
+    labBody.innerHTML=`<div class="lab-grid"><label>Source RAG Context<input id="pbC" value="Solar microgrid reached 22.4% IRR and cut evening peak by 38%."/></label><label>Candidate LLM Answer<input id="pbR" value="Microgrid reached 22.4% IRR and cut evening peak by 38%."/></label></div><div id="lRes" class="lab-res"></div>`;
+    const go=()=>{const stop=new Set(['the','and','for','with','by','is','of','in','to','a']); const ct=new Set((pbC.value.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>2&&!stop.has(w))); const rt=(pbR.value.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>2&&!stop.has(w)); const gr=Math.round((rt.filter(w=>ct.has(w)).length/Math.max(rt.length,1))*100); lRes.innerHTML=`RAG Groundedness: <b>${gr}%</b> · Hallucination Risk: <b>${100-gr}%</b> · Est. Tokens: <b>${Math.ceil((pbC.value.length+pbR.value.length)/3.9)}</b>`;};
+    pbC.oninput=go; pbR.oninput=go; go();
   } else if(kind==='q10'){
     labBody.innerHTML=`<div class="lab-grid"><label>Storage Temp (°C)<input id="tIn" type="number" value="10"/></label><label>Hours Elapsed<input id="hIn" type="number" value="36"/></label></div><div id="lRes" class="lab-res"></div>`;
     const go=()=>{const acc=2.4**((+tIn.value-4)/10), life=168/acc, rem=Math.max(0,life-+hIn.value), fr=Math.max(0,Math.min(100,rem/life*100)); lRes.innerHTML=`Milk Freshness: <b>${fr.toFixed(1)}%</b> · Remaining: <b>${rem.toFixed(1)} h</b> · Q₁₀ Decay: <b>${acc.toFixed(2)}×</b>`;};
