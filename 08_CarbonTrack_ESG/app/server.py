@@ -27,7 +27,11 @@ def make_handler(db_path: str):
             self.send_response(code); self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
         def _body(self):
-            n = int(self.headers.get("Content-Length", "0")); return json.loads(self.rfile.read(n).decode()) if n else {}
+            n = int(self.headers.get("Content-Length", "0"))
+            try:
+                return json.loads(self.rfile.read(n).decode()) if n else {}
+            except (UnicodeDecodeError, json.JSONDecodeError) as e:
+                raise ValueError(f"Invalid JSON body: {e}") from e
         def do_GET(self):
             p = urlparse(self.path).path
             if p == "/api/health": return self._json(200, {"status": "ok", "service": "CarbonTrack ESG"})
@@ -62,7 +66,11 @@ def make_handler(db_path: str):
         def do_DELETE(self):
             p = urlparse(self.path).path
             if p.startswith("/api/entries/"):
-                ok = db.delete_entry(int(p.rsplit("/", 1)[-1]), db_path)
+                try:
+                    eid = int(p.rsplit("/", 1)[-1])
+                except ValueError:
+                    return self._json(400, {"error": "Invalid entry id"})
+                ok = db.delete_entry(eid, db_path)
                 return self._json(200 if ok else 404, {"deleted": ok})
             return self._json(404, {"error": "Not found"})
     return H

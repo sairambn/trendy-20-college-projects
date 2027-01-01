@@ -41,3 +41,8 @@ def add_sku(p, db_path=DB_PATH):
         c.execute("INSERT OR REPLACE INTO skus VALUES (?,?,?,?,?,?,?,?,?)", (p["code"],p["name"],float(p["annual_demand"]),float(p.get("order_cost_inr",500)),float(p.get("holding_cost_inr",40)),float(p.get("lead_days",7)),float(p["unit_cost_inr"]),float(p.get("on_hand",0)),float(p.get("demand_cv",0.2))))
         c.commit()
     return list_analyzed(db_path)
+def delete_sku(code: str, db_path=DB_PATH) -> bool:
+    with _db_tx(db_path) as c:
+        cur=c.execute("DELETE FROM skus WHERE code = ?", (code,))
+        c.commit()
+        return cur.rowcount > 0

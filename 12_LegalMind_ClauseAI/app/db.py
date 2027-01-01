@@ -42,3 +42,8 @@ def save_audit(title, text, db_path=DB_PATH, conn=None):
 def list_audits(db_path=DB_PATH):
     with _db_tx(db_path) as c:
         return [dict(r) for r in c.execute("SELECT id,title,risk_score,grade,created_at FROM audits ORDER BY id DESC").fetchall()]
+def delete_audit(aid: int, db_path=DB_PATH) -> bool:
+    with _db_tx(db_path) as c:
+        cur=c.execute("DELETE FROM audits WHERE id = ?", (aid,))
+        c.commit()
+        return cur.rowcount > 0

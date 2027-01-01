@@ -48,3 +48,8 @@ def add_account(p, db_path=DB_PATH):
                   (p["name"],float(p["mrr_inr"]),float(p.get("usage_drop_pct",10)),int(p.get("support_tickets_30d",1)),int(p.get("nps",7)),int(p.get("days_since_login",3)),int(p.get("failed_payments",0))))
         c.commit()
     return dashboard(db_path)
+def delete_account(aid: int, db_path=DB_PATH) -> bool:
+    with _db_tx(db_path) as c:
+        cur=c.execute("DELETE FROM accounts WHERE id = ?", (aid,))
+        c.commit()
+        return cur.rowcount > 0

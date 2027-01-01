@@ -45,3 +45,8 @@ def save_rx(patient, age, egfr, drugs, allergies, db_path=DB_PATH, conn=None):
 def list_rx(db_path=DB_PATH):
     with _db_tx(db_path) as c:
         return [{**dict(r),"drugs":json.loads(r["drugs_json"]),"allergies":json.loads(r["allergies_json"])} for r in c.execute("SELECT * FROM prescriptions ORDER BY id DESC").fetchall()]
+def delete_rx(rid: int, db_path=DB_PATH) -> bool:
+    with _db_tx(db_path) as c:
+        cur=c.execute("DELETE FROM prescriptions WHERE id = ?", (rid,))
+        c.commit()
+        return cur.rowcount > 0

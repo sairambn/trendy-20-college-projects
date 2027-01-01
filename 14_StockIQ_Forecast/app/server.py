@@ -2,7 +2,7 @@
 from __future__ import annotations
 import argparse, csv, io, json, mimetypes, os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 from app import db, engine
 STATIC_DIR=os.path.join(os.path.dirname(os.path.dirname(__file__)),"static")
 
@@ -44,8 +44,18 @@ def make_handler(db_path):
             p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0"))
             try: b=json.loads(self.rfile.read(n).decode()) if n else {}
             except Exception: return self._json(400,{"error":"Invalid JSON body"})
-            if p=="/api/skus": return self._json(201,{"skus":db.add_sku(b,db_path)})
-            if p=="/api/forecast": return self._json(200,engine.exp_smoothing_forecast([float(x) for x in b.get("history",[])],float(b.get("alpha",0.35))))
+            try:
+                if p=="/api/skus": return self._json(201,{"skus":db.add_sku(b,db_path)})
+                if p=="/api/forecast": return self._json(200,engine.exp_smoothing_forecast([float(x) for x in b.get("history",[])],float(b.get("alpha",0.35))))
+            except (KeyError, ValueError, TypeError) as e: return self._json(400,{"error":str(e)})
+            return self._json(404,{"error":"Not found"})
+        def do_DELETE(self):
+            p=urlparse(self.path).path
+            if p.startswith("/api/skus/"):
+                code=unquote(p.split("/api/skus/",1)[1]).strip()
+                if not code: return self._json(400,{"error":"Invalid SKU code"})
+                ok=db.delete_sku(code,db_path)
+                return self._json(200 if ok else 404,{"deleted":ok})
             return self._json(404,{"error":"Not found"})
     return H
 def create_server(host="127.0.0.1",port=8114,db_path=db.DB_PATH):

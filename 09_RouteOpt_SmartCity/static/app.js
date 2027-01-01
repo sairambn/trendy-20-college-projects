@@ -1,5 +1,6 @@
 const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=async(u,o)=>{const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||'Err');return d;};
+const api=async(u,o)=>{const r=await fetch(u,o);let d={};try{d=await r.json();}catch{}if(!r.ok)throw new Error(d.error||`HTTP ${r.status}`);return d;};
+const showErr=(e)=>{let el=document.getElementById('errBanner');if(!el){el=document.createElement('div');el.id='errBanner';el.style.cssText='position:fixed;bottom:16px;right:16px;background:#991B1B;color:#fff;padding:10px 14px;border-radius:8px;font-size:.85rem;z-index:999;max-width:340px;box-shadow:0 4px 12px rgba(0,0,0,.35)';document.body.appendChild(el);}el.textContent=e.message||String(e);el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none';},4500);};
 let mode='opt', lastData=null;
 function renderMap(d){
   const order=mode==='opt'?d.opt_order:d.naive_order;
@@ -18,8 +19,8 @@ async function load(){
   document.getElementById('kCo2').textContent=`-${d.co2_saved_kg} kg · ${d.swaps} swaps`;
   renderMap(d);
   document.getElementById('manifest').innerHTML=d.manifest.slice(0,-1).map((s)=>`<li><span><b>${esc(s.name)}</b> (${s.demand_kg} kg)</span>${s.stop_type!=='depot'?`<button class="del" data-del="${s.id}">×</button>`:'<small style="color:#22D3EE">DEPOT</small>'}</li>`).join('');
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api(`/api/stops/${b.dataset.del}`,{method:'DELETE'});load();});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await api(`/api/stops/${b.dataset.del}`,{method:'DELETE'});await load();}catch(e){showErr(e);}});
 }
 document.getElementById('toggleMode').onclick=()=>{mode=mode==='opt'?'naive':'opt';document.getElementById('toggleMode').textContent=`Showing: ${mode==='opt'?'Optimized 2-opt':'Naive Order'}`;if(lastData)renderMap(lastData);};
-document.getElementById('stopForm').onsubmit=async(e)=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));for(const k of ['x','y','demand_kg'])f[k]=Number(f[k]);await api('/api/stops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});e.target.name.value='';load();};
-load();
+document.getElementById('stopForm').onsubmit=async(e)=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));for(const k of ['x','y','demand_kg'])f[k]=Number(f[k]);await api('/api/stops',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});e.target.name.value='';await load();}catch(err){showErr(err);}};
+load().catch(showErr);

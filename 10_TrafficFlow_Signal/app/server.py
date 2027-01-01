@@ -51,6 +51,16 @@ def make_handler(db_path):
             if p == "/api/snapshots":
                 return self._json(201, db.save_snapshot(str(body.get("scenario","Custom Scenario")), body.get("flows",{}), body.get("emergency_lane") or None, db_path))
             return self._json(404, {"error":"Not found"})
+        def do_DELETE(self):
+            p = urlparse(self.path).path
+            if p.startswith("/api/snapshots/"):
+                try:
+                    sid = int(p.rsplit("/", 1)[-1])
+                except ValueError:
+                    return self._json(400, {"error": "Invalid snapshot id"})
+                ok = db.delete_snapshot(sid, db_path)
+                return self._json(200 if ok else 404, {"deleted": ok})
+            return self._json(404, {"error": "Not found"})
     return H
 
 def create_server(host="127.0.0.1", port=8110, db_path=db.DB_PATH):

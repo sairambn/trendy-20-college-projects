@@ -42,7 +42,17 @@ def make_handler(db_path):
             p=urlparse(self.path).path; n=int(self.headers.get("Content-Length","0"))
             try: b=json.loads(self.rfile.read(n).decode()) if n else {}
             except Exception: return self._json(400,{"error":"Invalid JSON body"})
-            if p=="/api/accounts": return self._json(201,db.add_account(b,db_path))
+            try:
+                if p=="/api/accounts": return self._json(201,db.add_account(b,db_path))
+            except (KeyError, ValueError, TypeError) as e: return self._json(400,{"error":str(e)})
+            return self._json(404,{"error":"Not found"})
+        def do_DELETE(self):
+            p=urlparse(self.path).path
+            if p.startswith("/api/accounts/"):
+                try: aid=int(p.rsplit("/",1)[-1])
+                except ValueError: return self._json(400,{"error":"Invalid account id"})
+                ok=db.delete_account(aid,db_path)
+                return self._json(200 if ok else 404,{"deleted":ok})
             return self._json(404,{"error":"Not found"})
     return H
 def create_server(host="127.0.0.1",port=8115,db_path=db.DB_PATH):

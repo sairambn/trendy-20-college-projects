@@ -1,5 +1,6 @@
 const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=async(u,o)=>{const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.error||'Err');return d;};
+const api=async(u,o)=>{const r=await fetch(u,o);let d={};try{d=await r.json();}catch{}if(!r.ok)throw new Error(d.error||`HTTP ${r.status}`);return d;};
+const showErr=(e)=>{let el=document.getElementById('errBanner');if(!el){el=document.createElement('div');el.id='errBanner';el.style.cssText='position:fixed;bottom:16px;right:16px;background:#991B1B;color:#fff;padding:10px 14px;border-radius:8px;font-size:.85rem;z-index:999;max-width:340px;box-shadow:0 4px 12px rgba(0,0,0,.25)';document.body.appendChild(el);}el.textContent=e.message||String(e);el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none';},4500);};
 let LEVERS=[];
 
 function drawScopeBars(s){
@@ -30,15 +31,17 @@ async function load(){
   document.getElementById('scopeChart').innerHTML=drawScopeBars(s);
   document.getElementById('pathChart').innerHTML=drawPath(d.plan.pathway);
   document.getElementById('rows').innerHTML=d.entries.map(e=>`<tr><td><span class="badge s${e.scope}">Scope ${e.scope}</span></td><td>${esc(e.facility)}</td><td>${esc(e.label)}</td><td>${e.quantity.toLocaleString()} ${esc(e.unit)}</td><td>${e.kg_per_unit} kg/${esc(e.unit)}</td><td><b>${e.tco2e.toFixed(3)}</b></td><td><button class="btn del" data-del="${e.id}">Del</button></td></tr>`).join('');
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await api(`/api/entries/${b.dataset.del}`,{method:'DELETE'});load();});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{try{await api(`/api/entries/${b.dataset.del}`,{method:'DELETE'});await load();}catch(e){showErr(e);}});
   await updatePlan();
 }
-document.getElementById('addForm').onsubmit=async(e)=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.quantity=Number(f.quantity);await api('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});load();};
+document.getElementById('addForm').onsubmit=async(e)=>{e.preventDefault();try{const f=Object.fromEntries(new FormData(e.target));f.quantity=Number(f.quantity);await api('/api/entries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});await load();}catch(err){showErr(err);}};
 (async()=>{
-  const f=await api('/api/factors');
-  document.getElementById('actSel').innerHTML=Object.entries(f.factors).map(([k,v])=>`<option value="${esc(k)}">[S${v.scope}] ${esc(v.label)} (${esc(v.unit)})</option>`).join('');
-  LEVERS=f.levers;
-  document.getElementById('leversBox').innerHTML=LEVERS.map((l,i)=>`<label class="lever"><input type="checkbox" class="lvChk" value="${esc(l.id)}" ${i<3?'checked':''}/> <span>${esc(l.title)} (S${l.scope}, -${l.reduction_pct}%)</span></label>`).join('');
-  document.querySelectorAll('.lvChk').forEach(c=>c.onchange=updatePlan);
-  await load();
+  try{
+    const f=await api('/api/factors');
+    document.getElementById('actSel').innerHTML=Object.entries(f.factors).map(([k,v])=>`<option value="${esc(k)}">[S${v.scope}] ${esc(v.label)} (${esc(v.unit)})</option>`).join('');
+    LEVERS=f.levers;
+    document.getElementById('leversBox').innerHTML=LEVERS.map((l,i)=>`<label class="lever"><input type="checkbox" class="lvChk" value="${esc(l.id)}" ${i<3?'checked':''}/> <span>${esc(l.title)} (S${l.scope}, -${l.reduction_pct}%)</span></label>`).join('');
+    document.querySelectorAll('.lvChk').forEach(c=>c.onchange=()=>updatePlan().catch(showErr));
+    await load();
+  }catch(e){showErr(e);}
 })();

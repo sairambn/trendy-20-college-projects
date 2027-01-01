@@ -49,3 +49,8 @@ def review_card(cid: int, quality: int, db_path=DB_PATH):
         c.execute("UPDATE cards SET reps=?, interval_days=?, ease=?, mastery=?, reviews=reviews+1, last_review=? WHERE id=?",
                   (sm["reps"], sm["interval_days"], sm["ease"], mk, ts, cid)); c.commit()
         return dict(c.execute("SELECT * FROM cards WHERE id=?", (cid,)).fetchone())
+def delete_card(cid: int, db_path=DB_PATH) -> bool:
+    with _db_tx(db_path) as c:
+        cur=c.execute("DELETE FROM cards WHERE id = ?", (cid,))
+        c.commit()
+        return cur.rowcount > 0

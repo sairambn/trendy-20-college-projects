@@ -49,7 +49,15 @@ def make_handler(db_path):
             if p=="/api/cards": return self._json(201,db.add_card(b.get("topic","CS"),b.get("front",""),b.get("back",""),db_path))
             if p=="/api/review":
                 try: return self._json(200,db.review_card(int(b["id"]),int(b["quality"]),db_path))
-                except KeyError as e: return self._json(404,{"error":str(e)})
+                except (KeyError, ValueError, TypeError) as e: return self._json(404 if isinstance(e,KeyError) and "Card not found" in str(e) else 400,{"error":str(e)})
+            return self._json(404,{"error":"Not found"})
+        def do_DELETE(self):
+            p=urlparse(self.path).path
+            if p.startswith("/api/cards/"):
+                try: cid=int(p.rsplit("/",1)[-1])
+                except ValueError: return self._json(400,{"error":"Invalid card id"})
+                ok=db.delete_card(cid,db_path)
+                return self._json(200 if ok else 404,{"deleted":ok})
             return self._json(404,{"error":"Not found"})
     return H
 def create_server(host="127.0.0.1",port=8113,db_path=db.DB_PATH):

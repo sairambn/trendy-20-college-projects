@@ -44,7 +44,15 @@ def make_handler(db_path):
             try: b=json.loads(self.rfile.read(n).decode()) if n else {}
             except Exception: return self._json(400,{"error":"Invalid JSON body"})
             if p=="/api/analyze": return self._json(200,engine.analyze_contract(b.get("text","")))
-            if p=="/api/audits": return self._json(201,db.save_audit(b.get("title","Contract Audit"),b.get("text",""),db_path))
+            if p=="/api/audits": return self._json(201,db.save_audit(str(b.get("title","Contract Audit")).strip() or "Contract Audit",str(b.get("text","")),db_path))
+            return self._json(404,{"error":"Not found"})
+        def do_DELETE(self):
+            p=urlparse(self.path).path
+            if p.startswith("/api/audits/"):
+                try: aid=int(p.rsplit("/",1)[-1])
+                except ValueError: return self._json(400,{"error":"Invalid audit id"})
+                ok=db.delete_audit(aid,db_path)
+                return self._json(200 if ok else 404,{"deleted":ok})
             return self._json(404,{"error":"Not found"})
     return H
 def create_server(host="127.0.0.1",port=8112,db_path=db.DB_PATH):

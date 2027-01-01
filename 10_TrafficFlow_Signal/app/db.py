@@ -56,3 +56,9 @@ def save_snapshot(name: str, flows: dict[str, Any], emergency: str | None, db_pa
 def list_snapshots(db_path=DB_PATH):
     with _db_tx(db_path) as c:
         return [dict(r) for r in c.execute("SELECT * FROM snapshots ORDER BY id DESC LIMIT 20").fetchall()]
+
+def delete_snapshot(sid: int, db_path=DB_PATH) -> bool:
+    with _db_tx(db_path) as c:
+        cur = c.execute("DELETE FROM snapshots WHERE id = ?", (sid,))
+        c.commit()
+        return cur.rowcount > 0

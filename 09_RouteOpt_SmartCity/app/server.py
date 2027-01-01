@@ -55,7 +55,11 @@ def make_handler(db_path):
         def do_DELETE(self):
             p = urlparse(self.path).path
             if p.startswith("/api/stops/"):
-                ok = db.delete_stop(int(p.rsplit("/",1)[-1]), db_path)
+                try:
+                    sid = int(p.rsplit("/",1)[-1])
+                except ValueError:
+                    return self._json(400, {"error": "Invalid stop id"})
+                ok = db.delete_stop(sid, db_path)
                 return self._json(200 if ok else 404, {"deleted":ok})
             return self._json(404, {"error":"Not found"})
     return H
